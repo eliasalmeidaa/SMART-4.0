@@ -20,6 +20,7 @@ import {
   type CommandAckStatus,
   type CommandRequested,
   type Smart40Event,
+  type TelemetryPassthrough,
 } from "@smart40/contracts";
 import type { GatewayConfig } from "./config";
 import { checkCommand, RateLimiter } from "./commands";
@@ -54,9 +55,20 @@ export function createGateway(cfg: GatewayConfig, adapter: UpstreamAdapter): Gat
     for (const ws of clients.keys()) if (ws.readyState === WebSocket.OPEN) ws.send(msg);
   };
 
-  adapter.start((ev) => {
-    if (store.put(ev)) broadcast(ev);
-  });
+  // Repasse de bloco próprio de grupo (ex.: G5): sem tradução; o último fica guardado para quem conectar depois.
+  let lastPassthrough: TelemetryPassthrough | null = null;
+  const broadcastPassthrough = (msg: TelemetryPassthrough) => {
+    lastPassthrough = msg;
+    const raw = JSON.stringify(msg);
+    for (const ws of clients.keys()) if (ws.readyState === WebSocket.OPEN) ws.send(raw);
+  };
+
+  adapter.start(
+    (ev) => {
+      if (store.put(ev)) broadcast(ev);
+    },
+    broadcastPassthrough,
+  );
 
   // ------------------------------------------------------------ comandos
   const ack = (commandId: string, status: CommandAckStatus, message: string) =>
@@ -232,7 +244,8 @@ export function createGateway(cfg: GatewayConfig, adapter: UpstreamAdapter): Gat
   });
 
   // ------------------------------------------------------------ WebSocket
-  const wss = new WebSocketServer({ noServer: true });
+  // limite de 256 KB por mensagem (o bloco do G5 tem até 128 eventos)
+  const wss = new WebSocketServer({ noServer: true, maxPayload: 256 * 1024 });
 
   server.on("upgrade", (req, socket, head) => {
     const url = new URL(req.url ?? "/", "http://gateway");
@@ -273,6 +286,7 @@ export function createGateway(cfg: GatewayConfig, adapter: UpstreamAdapter): Gat
       clients.set(ws, { claims, key });
       audit(`WS conectado: ${claims.sub} (clientes: ${clients.size})`);
       for (const ev of store.snapshot()) ws.send(JSON.stringify(ev)); // não começa vazio
+      if (lastPassthrough) ws.send(JSON.stringify(lastPassthrough));
 
       (ws as WebSocket & { isAlive?: boolean }).isAlive = true;
       ws.on("pong", () => ((ws as WebSocket & { isAlive?: boolean }).isAlive = true));

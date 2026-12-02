@@ -13,6 +13,7 @@
 import {
   busEventName,
   isSmart40Event,
+  isTelemetryPassthrough,
   LEGACY_TELEMETRY_EVENT,
   makeEvent,
   publishSmart40,
@@ -208,7 +209,12 @@ export class GatewayClient {
     }
 
     let events: Smart40Event[];
-    if (isSmart40Event(data)) {
+    if (isTelemetryPassthrough(data)) {
+      // bloco próprio de um grupo (ex.: G5) vindo da gateway: entrega SEM alterar em smart40:telemetria
+      this.opts.target.dispatchEvent(new CustomEvent(LEGACY_TELEMETRY_EVENT, { detail: data.payload }));
+      events = [];
+      data = { timestamp: (data.payload as { timestamp?: unknown }).timestamp ?? data.receivedAt };
+    } else if (isSmart40Event(data)) {
       events = [data];
     } else if (isMockTelemetryPayload(data)) {
       // compatibilidade com o Guia Completo (evento cru)

@@ -3,7 +3,7 @@
  * Cada grupo/fonte real (IHM Siemens, Robô UR, QR, Expedição) vira UM adaptador
  * que converte o formato dele para Smart40Event. A SPA não percebe a troca.
  */
-import type { CommandRequested, Smart40Event } from "@smart40/contracts";
+import type { CommandRequested, Smart40Event, TelemetryPassthrough } from "@smart40/contracts";
 import type { WebSocket } from "ws";
 
 export type UpstreamStatus = "CONNECTING" | "CONNECTED" | "DISCONNECTED";
@@ -12,7 +12,11 @@ export interface UpstreamAdapter {
   /** Nome para logs/health (ex.: "mock", "ihm-siemens"). */
   readonly name: string;
   readonly status: UpstreamStatus;
-  start(onEvent: (ev: Smart40Event) => void): void;
+  /**
+   * onEvent: eventos já no contrato. onPassthrough (opcional): bloco no formato próprio de um grupo,
+   * repassado SEM alteração para a SPA (ex.: estacoes.expedicao do G5).
+   */
+  start(onEvent: (ev: Smart40Event) => void, onPassthrough?: (msg: TelemetryPassthrough) => void): void;
   stop(): void;
   /**
    * Repassa um comando JÁ VALIDADO pela gateway.

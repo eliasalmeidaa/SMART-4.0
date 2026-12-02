@@ -115,3 +115,45 @@ O `EDGE_TOKEN` fica **só** no Node-RED e no servidor da gateway, nunca no repos
 | `pedidoAtual` (Elipse) | `GET /api/expedition/orders` → `currentOrder` | — |
 | estações, esteira, pedido | `GET /api/plant/stations` | dados que ainda não cabem no contrato v0.1 |
 | comando da SPA | `{ acao, origem: "unidade1-grupoN", commandId, timestamp }` | só com `NODERED_FORWARD_COMMANDS=true` |
+
+---
+
+## Grupo 5 — bloco `estacoes.expedicao` (repasse sem alteração)
+
+O G5 lê a expedição na bancada e monta um bloco no formato **próprio** dele (`estacoes.expedicao`, `schemaVersion: "1.0"`),
+que a tela da Sprint 3 do G5 já entende. A gateway **não traduz** esse bloco: só transporta.
+
+```text
+Node-RED (G5) ──► /edge?token=EDGE_TOKEN ──► API Gateway ──► Shell ──► smart40:telemetria ──► tela do G5
+                                            (repassa igual)
+```
+
+**Endereço para o G5 configurar no Node-RED** (nó websocket out em **Connect to**):
+
+| Onde a gateway roda | URL |
+|---|---|
+| notebook na rede da bancada | `ws://<IP-do-notebook>:8090/edge?token=<EDGE_TOKEN>` |
+| nuvem | `wss://<gateway>/edge?token=<EDGE_TOKEN>` |
+
+O G5 envia a cada ~500 ms um JSON como:
+
+```json
+{ "origin": "medido", "timestamp": "2026-12-02T23:00:00.000Z",
+  "estacoes": { "expedicao": { "schemaVersion": "1.0", "unitId": "...", "assetId": "...", "...": "..." } } }
+```
+
+(formato completo no guia do G5: `grupos/g5-expedicao/docs/estabilizacao-sprint3/03-INTEGRACAO-GRUPO1.md`).
+
+**Ligar a gateway nesse modo:**
+
+```powershell
+$env:SMART40_SOURCE="nodered"; $env:NODERED_MODE="edge"; $env:EDGE_TOKEN="uma-senha-longa"; npm.cmd run gateway
+```
+
+**Testar sem a bancada** (envia o exemplo sintético do guia do G5 pela `/edge`; a aba Expedição deve mostrar OEE 70%):
+
+```powershell
+$env:EDGE_URL="ws://localhost:8090/edge?token=uma-senha-longa"; node mock/g5_edge_replay.js
+```
+
+> Os números desse exemplo são fictícios (unitId `FIXTURE-N2`). Servem só para provar o transporte.

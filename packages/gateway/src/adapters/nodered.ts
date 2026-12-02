@@ -9,7 +9,15 @@
  * comandos no formato { acao, origem } que o nó validarComando entende.
  */
 import WebSocket from "ws";
-import { makeEvent, type CommandRequested, type ModuleId, type Smart40Event } from "@smart40/contracts";
+import {
+  hasG5ExpeditionBlock,
+  makeEvent,
+  TELEMETRY_PASSTHROUGH,
+  type CommandRequested,
+  type ModuleId,
+  type Smart40Event,
+  type TelemetryPassthrough,
+} from "@smart40/contracts";
 import type { UpstreamAdapter, UpstreamStatus } from "./types";
 import { adaptNodeRedPayload, isNodeRedTelemetry, STATION_KEYS, type NodeRedTelemetry } from "./nodered-mapping";
 
@@ -33,14 +41,16 @@ export class NodeRedAdapter implements UpstreamAdapter {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private running = false;
   private onEvent: (ev: Smart40Event) => void = () => {};
+  private onPassthrough: (msg: TelemetryPassthrough) => void = () => {};
   private last: NodeRedTelemetry | null = null;
   private lastAt: string | null = null;
   private pieces = new Map<string, "PENDING" | "APPROVED" | "REJECTED">();
 
   constructor(private opts: NodeRedAdapterOptions) {}
 
-  start(onEvent: (ev: Smart40Event) => void): void {
+  start(onEvent: (ev: Smart40Event) => void, onPassthrough?: (msg: TelemetryPassthrough) => void): void {
     this.onEvent = onEvent;
+    if (onPassthrough) this.onPassthrough = onPassthrough;
     this.running = true;
     if (this.opts.mode === "client") this.connect();
     else console.log("[gateway/nodered] modo edge: aguardando o Node-RED conectar em /edge");
@@ -133,6 +143,15 @@ export class NodeRedAdapter implements UpstreamAdapter {
       data = JSON.parse(raw);
     } catch {
       return;
+    }
+    // Bloco do G5 (estacoes.expedicao, formato próprio do G5): repassa EXATAMENTE como veio.
+    if (hasG5ExpeditionBlock(data)) {
+      this.onPassthrough({
+        kind: TELEMETRY_PASSTHROUGH,
+        source: `nodered/${this.opts.mode}`,
+        receivedAt: new Date().toISOString(),
+        payload: data as unknown as Record<string, unknown>,
+      });
     }
     if (!isNodeRedTelemetry(data)) return; // ignora eco de comandos e mensagens desconhecidas
     this.last = data;

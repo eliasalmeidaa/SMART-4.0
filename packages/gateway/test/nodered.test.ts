@@ -130,3 +130,46 @@ describe("NodeRedAdapter na gateway", () => {
     expect((msgs.find((m) => m.type === "command.ack") as Smart40Event<"command.ack">).data.status).toBe("SIMULATED");
   });
 });
+
+describe("repasse do bloco do G5 (estacoes.expedicao)", () => {
+  it("chega pela /edge e vai para a SPA EXATAMENTE como veio, inclusive para quem conecta depois", async () => {
+    const adapter = new NodeRedAdapter({ ...config.nodered, mode: "edge" });
+    const gw = createGateway({ ...config, source: "nodered", nodered: { ...config.nodered, mode: "edge", edgeToken: "edge-g5" } }, adapter);
+    const port = await gw.listen(0);
+    try {
+      const g5 = {
+        origin: "medido",
+        timestamp: new Date().toISOString(),
+        estacoes: { expedicao: { schemaVersion: "1.0", unitId: "FIXTURE-N2", assetId: "EXPEDICAO", ocupacao: Array(12).fill(null), eventos: [] } },
+      };
+      const edge = new WebSocket(`ws://127.0.0.1:${port}/edge?token=edge-g5`);
+      await new Promise((res) => edge.on("open", res));
+
+      const r = await fetch(`http://127.0.0.1:${port}/api/auth/login`, { method: "POST", body: JSON.stringify({ token: "aluno-token-grupo1" }) });
+      const { accessToken } = (await r.json()) as { accessToken: string };
+      const ws1 = new WebSocket(`ws://127.0.0.1:${port}/ws?access_token=${accessToken}`);
+      const got1: unknown[] = [];
+      ws1.on("message", (b) => got1.push(JSON.parse(b.toString())));
+      await new Promise((res) => ws1.on("open", res));
+
+      edge.send(JSON.stringify(g5));
+      await wait(80);
+      const pt = got1.find((m) => (m as { kind?: string }).kind === "telemetria.passthrough") as { payload: unknown; source: string };
+      expect(pt.payload).toEqual(g5); // sem nenhuma alteração
+      expect(pt.source).toBe("nodered/edge");
+
+      // cliente que conecta depois recebe o último bloco
+      const ws2 = new WebSocket(`ws://127.0.0.1:${port}/ws?access_token=${accessToken}`);
+      const got2: unknown[] = [];
+      ws2.on("message", (b) => got2.push(JSON.parse(b.toString())));
+      await new Promise((res) => ws2.on("open", res));
+      await wait(50);
+      expect((got2.find((m) => (m as { kind?: string }).kind === "telemetria.passthrough") as { payload: unknown }).payload).toEqual(g5);
+      ws1.close();
+      ws2.close();
+      edge.close();
+    } finally {
+      await gw.close();
+    }
+  });
+});
