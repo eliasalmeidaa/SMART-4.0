@@ -152,3 +152,21 @@ describe("GatewayClient — modo gateway (Sprint 2)", () => {
     expect(acks[0].data.status).toBe("SIMULATED");
   });
 });
+
+describe("GatewayClient — repasse de bloco de grupo (G5)", () => {
+  it("publica o payload em smart40:telemetria sem alterar e mantém a conexão como CONNECTED", async () => {
+    gw.stop();
+    const g = new GatewayClient({ mode: "gateway", url: "ws://gw/ws", getAccessToken: async () => "jwt", WebSocketImpl: FakeWS as unknown as typeof WebSocket });
+    g.start();
+    await vi.runOnlyPendingTimersAsync();
+    FakeWS.last!.open();
+    const got: unknown[] = [];
+    const l = (e: Event) => got.push((e as CustomEvent).detail);
+    window.addEventListener("smart40:telemetria", l);
+    const payload = { origin: "medido", timestamp: new Date().toISOString(), estacoes: { expedicao: { schemaVersion: "1.0" } } };
+    FakeWS.last!.msg({ kind: "telemetria.passthrough", source: "nodered/edge", receivedAt: new Date().toISOString(), payload });
+    window.removeEventListener("smart40:telemetria", l);
+    g.stop();
+    expect(got).toEqual([payload]);
+  });
+});

@@ -1,0 +1,4 @@
+Painel Sprint 3 do Grupo 5 (gerado por npm run g5:sync)
+commit do G5: d581383 (origin/g5-oee-expedicao)
+gerado em: 2026-12-02T23:13:05.372Z
+arquivos: Dashboard-BcRnSkxR.js, sprint3-module.js

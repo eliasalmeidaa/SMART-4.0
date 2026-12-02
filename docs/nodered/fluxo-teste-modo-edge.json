@@ -1,0 +1,306 @@
+[
+  {
+    "id": "tab_smart40",
+    "type": "tab",
+    "label": "SMART 4.0 — teste sem bancada (edge)",
+    "disabled": false,
+    "info": "Fluxo do material Grupo1-SPA-Nodered em modo de TESTE: os s7 in/s7 out e o http request do Elipse foram trocados por funções. Nenhuma escrita em CLP."
+  },
+  {
+    "id": "pulso_clp",
+    "type": "inject",
+    "z": "tab_smart40",
+    "name": "pulso 500ms",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "0.5",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "1",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 140,
+    "y": 100,
+    "wires": [
+      [
+        "teste_clps"
+      ]
+    ]
+  },
+  {
+    "id": "teste_clps",
+    "type": "function",
+    "z": "tab_smart40",
+    "name": "TESTE: 4 CLPs (substitui s7 in)",
+    "func": "// TESTE SEM BANCADA: substitui os 4 nós \"s7 in\" (sugestão do próprio material).\n// Na bancada real: apague este nó e ligue os s7 in → change (msg.topic) → montarTelemetria.\nconst emerg = flow.get('emergenciaTeste') === true;\nreturn [[\n  { topic: 'CLP_Estoque',   payload: { statusEstoqueOk: !emerg, emergenciaEstoque: emerg, motorEsteira1: !emerg, posEstoque: 5 } },\n  { topic: 'CLP_Processo',  payload: { statusProcessoOk: !emerg, emergenciaProcesso: false, posProcesso: 3 } },\n  { topic: 'CLP_Montagem',  payload: { statusMontagemOk: !emerg, emergenciaMontagem: false, posMontagem: 2, garraFechada: true, robotX: 350, robotY: -120, robotZ: 215 } },\n  { topic: 'CLP_Expedicao', payload: { statusExpedicaoOk: !emerg, emergenciaExpedicao: false, posExpedicao: 1 } }\n]];",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 390,
+    "y": 100,
+    "wires": [
+      [
+        "montar_telemetria"
+      ]
+    ]
+  },
+  {
+    "id": "montar_telemetria",
+    "type": "function",
+    "z": "tab_smart40",
+    "name": "montarTelemetria",
+    "func": "// Nó: montarTelemetria (igual ao material do professor, com as 4 estações)\n// Recebe as variáveis do CLP e escreve no contexto global. NÃO publica.\nconst estacao = msg.topic; // \"CLP_Estoque\" | \"CLP_Processo\" | \"CLP_Montagem\" | \"CLP_Expedicao\"\nconst telemetria = global.get('telemetria') || {\n  timestamp: new Date().toISOString(),\n  roboUR: { posicaoCartesiana: { x: 0, y: 0, z: 0 }, posicaoJuntas: [0, 0, 0, 0, 0, 0], garraFechada: false },\n  esteira: { motorLigado: false, pecaAtual: null },\n  estacoes: {\n    estoque:   { status: 'AGUARDANDO', magazine: 0 },\n    processo:  { status: 'AGUARDANDO', magazine: 0 },\n    montagem:  { status: 'AGUARDANDO', magazine: 0 },\n    expedicao: { status: 'AGUARDANDO', magazine: 0 }\n  },\n  pedidoAtual: null\n};\nfunction traduzirStatus(ok, emergencia) {\n  if (emergencia) return 'EMERGENCIA';\n  if (ok) return 'OPERANDO';\n  return 'AGUARDANDO';\n}\nconst p = msg.payload || {};\nif (estacao === 'CLP_Estoque') {\n  telemetria.estacoes.estoque = { status: traduzirStatus(p.statusEstoqueOk, p.emergenciaEstoque), magazine: p.posEstoque || 0 };\n  telemetria.esteira.motorLigado = p.motorEsteira1 === true;\n}\nif (estacao === 'CLP_Processo') {\n  telemetria.estacoes.processo = { status: traduzirStatus(p.statusProcessoOk, p.emergenciaProcesso), magazine: p.posProcesso || 0 };\n}\nif (estacao === 'CLP_Montagem') {\n  telemetria.estacoes.montagem = { status: traduzirStatus(p.statusMontagemOk, p.emergenciaMontagem), magazine: p.posMontagem || 0 };\n  telemetria.roboUR.garraFechada = p.garraFechada === true;\n  telemetria.roboUR.posicaoCartesiana = { x: p.robotX || 0, y: p.robotY || 0, z: p.robotZ || 0 };\n}\nif (estacao === 'CLP_Expedicao') {\n  telemetria.estacoes.expedicao = { status: traduzirStatus(p.statusExpedicaoOk, p.emergenciaExpedicao), magazine: p.posExpedicao || 0 };\n}\ntelemetria.timestamp = new Date().toISOString();\nglobal.set('telemetria', telemetria);\nreturn null;",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 650,
+    "y": 100,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "pulso_elipse",
+    "type": "inject",
+    "z": "tab_smart40",
+    "name": "pulso Elipse 2s",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "2",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "2",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 150,
+    "y": 180,
+    "wires": [
+      [
+        "teste_elipse"
+      ]
+    ]
+  },
+  {
+    "id": "teste_elipse",
+    "type": "function",
+    "z": "tab_smart40",
+    "name": "TESTE: Elipse (substitui http request)",
+    "func": "// TESTE SEM BANCADA: substitui o \"http request\" do Elipse.\nmsg.payload = { trackingCode: 'TRK-TESTE-001', componentId: 7, status: 'EM_PRODUCAO' };\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 410,
+    "y": 180,
+    "wires": [
+      [
+        "gravar_pedido"
+      ]
+    ]
+  },
+  {
+    "id": "gravar_pedido",
+    "type": "function",
+    "z": "tab_smart40",
+    "name": "gravarPedido",
+    "func": "// Nó: gravarPedido (igual ao material)\nconst telemetria = global.get('telemetria');\nif (!telemetria) return null;\nif (msg.payload && msg.payload.trackingCode) {\n  telemetria.pedidoAtual = { trackingCode: msg.payload.trackingCode, componentId: msg.payload.componentId, status: msg.payload.status || 'EM_PRODUCAO' };\n}\nglobal.set('telemetria', telemetria);\nreturn null;",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 660,
+    "y": 180,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "validar_comando",
+    "type": "function",
+    "z": "tab_smart40",
+    "name": "validarComando",
+    "func": "// Nó: validarComando (igual ao material)\nif (msg.payload && msg.payload.roboUR) return null;        // eco da telemetria\nif (!msg.payload || !msg.payload.acao) return null;       // sem ação\nconst origensPermitidas = ['unidade1-grupo1','unidade1-grupo2','unidade1-grupo3','unidade1-grupo4','unidade1-grupo5'];\nif (msg.payload.acao === 'EMERGENCY_STOP') { msg.comando = msg.payload; return msg; }\nif (!origensPermitidas.includes(msg.payload.origem)) { node.warn('Comando rejeitado: ' + msg.payload.origem); return null; }\nmsg.comando = msg.payload;\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 520,
+    "y": 280,
+    "wires": [
+      [
+        "rotear_comando"
+      ]
+    ]
+  },
+  {
+    "id": "rotear_comando",
+    "type": "switch",
+    "z": "tab_smart40",
+    "name": "rotear comando",
+    "property": "comando.acao",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "eq",
+        "v": "START",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "STOP",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "RESET",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "EMERGENCY_STOP",
+        "vt": "str"
+      }
+    ],
+    "checkall": "true",
+    "repair": false,
+    "outputs": 4,
+    "x": 720,
+    "y": 280,
+    "wires": [
+      [
+        "efeito"
+      ],
+      [
+        "efeito"
+      ],
+      [
+        "efeito"
+      ],
+      [
+        "efeito"
+      ]
+    ]
+  },
+  {
+    "id": "efeito",
+    "type": "function",
+    "z": "tab_smart40",
+    "name": "TESTE: efeito (no lugar do s7 out)",
+    "func": "// TESTE: em vez de escrever no CLP (s7 out), só muda o estado simulado.\nconst a = msg.comando.acao;\nif (a === 'EMERGENCY_STOP') flow.set('emergenciaTeste', true);\nif (a === 'RESET') flow.set('emergenciaTeste', false);\nnode.status({ fill: a === 'EMERGENCY_STOP' ? 'red' : 'green', shape: 'dot', text: a + ' (sem s7 out)' });\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 940,
+    "y": 280,
+    "wires": [
+      [
+        "debug_cmd"
+      ]
+    ]
+  },
+  {
+    "id": "debug_cmd",
+    "type": "debug",
+    "z": "tab_smart40",
+    "name": "comando recebido",
+    "active": true,
+    "tosidebar": true,
+    "console": true,
+    "complete": "comando",
+    "targetType": "msg",
+    "x": 1170,
+    "y": 280,
+    "wires": []
+  },
+  {
+    "id": "publicar",
+    "type": "inject",
+    "z": "tab_smart40",
+    "name": "publicar 500ms",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "0.5",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "1.5",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 150,
+    "y": 380,
+    "wires": [
+      [
+        "consolidar"
+      ]
+    ]
+  },
+  {
+    "id": "consolidar",
+    "type": "function",
+    "z": "tab_smart40",
+    "name": "consolidar",
+    "func": "// Nó: consolidar (igual ao material)\nconst telemetria = global.get('telemetria');\nif (!telemetria) return null;\ntelemetria.timestamp = new Date().toISOString();\nmsg.payload = telemetria;\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 360,
+    "y": 380,
+    "wires": [
+      [
+        "ws_out"
+      ]
+    ]
+  },
+  {
+    "id": "ws_client",
+    "type": "websocket-client",
+    "path": "ws://localhost:8090/edge?token=TROQUE-PELO-EDGE_TOKEN",
+    "tls": "",
+    "wholemsg": "false",
+    "hb": "15",
+    "subprotocol": ""
+  },
+  {
+    "id": "ws_in",
+    "type": "websocket in",
+    "z": "tab_smart40",
+    "name": "comandos da gateway",
+    "server": "",
+    "client": "ws_client",
+    "x": 140,
+    "y": 280,
+    "wires": [
+      [
+        "json_cmd"
+      ]
+    ]
+  },
+  {
+    "id": "json_cmd",
+    "type": "json",
+    "z": "tab_smart40",
+    "name": "texto → objeto (CORREÇÃO)",
+    "property": "payload",
+    "action": "obj",
+    "pretty": false,
+    "x": 300,
+    "y": 320,
+    "wires": [
+      [
+        "validar_comando"
+      ]
+    ]
+  },
+  {
+    "id": "ws_out",
+    "type": "websocket out",
+    "z": "tab_smart40",
+    "name": "publicar telemetria",
+    "server": "",
+    "client": "ws_client",
+    "x": 580,
+    "y": 380,
+    "wires": []
+  }
+]
