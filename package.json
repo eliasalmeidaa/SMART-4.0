@@ -21,7 +21,8 @@
     "check:secrets": "node scripts/check-bundle.mjs",
     "stubs": "node stubs/server.mjs",
     "gateway": "npm start -w @smart40/gateway",
-    "dev:all": "node scripts/dev-all.mjs"
+    "dev:all": "node scripts/dev-all.mjs",
+    "g5:sync": "node scripts/sync-g5.mjs"
   },
   "devDependencies": {
     "jsdom": "^25.0.1",

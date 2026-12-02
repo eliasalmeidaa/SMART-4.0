@@ -1,75 +1,76 @@
 /**
- * Grupo 5 — Posto de Expedição & OEE: a TELA DO GRUPO 5 dentro da SPA única.
+ * Grupo 5 — Expedição & OEE: PAINEL DA SPRINT 3 dentro da SPA única.
  *
- * Este arquivo é só o "adaptador Single-SPA" (bootstrap/mount/unmount). O front é o do G5,
- * importado sem alterações de grupos/g5-expedicao/FrontEnd/src/App.tsx.
+ * Este arquivo é só o adaptador de ciclo de vida que o guia do G5 recomenda
+ * (grupos/g5-expedicao/docs/estabilizacao-sprint3/03-INTEGRACAO-GRUPO1.md):
+ * importa o módulo ESM compilado do G5 e repassa bootstrap/mount/unmount.
  *
- * Isolamento: o CSS do G5 tem regras globais (html, body, :root, button…). Ele é carregado como
- * string (ver isolateGroupCss em apps/shell/vite.config.ts) e aplicado dentro de um Shadow DOM,
- * então não altera o cabeçalho nem os outros módulos do Shell.
+ * - O módulo é gerado por `npm run g5:sync` e fica em apps/shell/public/g5/sprint3/,
+ *   ou seja, vai no MESMO build e no MESMO deploy da SPA.
+ * - Ele traz o React 19 e o CSS do G5 isolados; não interfere no Shell (React 18).
+ * - Ele NÃO abre WebSocket nem envia comandos: só escuta o barramento
+ *   (smart40:telemetria, smart40:expedition:telemetry, smart40:connection.state).
+ * - Para testar outra versão sem rebuild: VITE_G5_MODULE_URL=http://127.0.0.1:4173/assets/sprint3-module.js
  */
-import { StrictMode } from "react";
-import { createRoot, type Root } from "react-dom/client";
-import G5App from "../../../grupos/g5-expedicao/FrontEnd/src/App.tsx";
-import themeCss from "../../../grupos/g5-expedicao/FrontEnd/src/styles/theme.css?inline";
-import indexCss from "../../../grupos/g5-expedicao/FrontEnd/src/index.css?inline";
-import appCss from "../../../grupos/g5-expedicao/FrontEnd/src/App.css?inline";
-import logisticsCss from "../../../grupos/g5-expedicao/FrontEnd/src/components/LogisticsPanel.css?inline";
 
-/** :root / html / body do G5 passam a valer só para a "página" dele (o host do Shadow DOM). */
-export function scopeGroupCss(css: string): string {
-  return css
-    .replace(/(^|[\s,}])(:root|html|body)(?=[\s,{:.[])/g, "$1:host")
-    .replace(/:host\s+:host/g, ":host");
+export interface G5ResetEntry {
+  at: string;
+  [k: string]: unknown;
 }
 
-let root: Root | null = null;
-let host: HTMLElement | null = null;
-let offAnchors: (() => void) | null = null;
+interface G5Module {
+  bootstrap(): Promise<void>;
+  mount(props: { domElement: HTMLElement; onReset?: (entry: G5ResetEntry) => void }): Promise<void>;
+  unmount(): Promise<void>;
+}
 
-export async function bootstrap(): Promise<void> {}
+/** URL do módulo do G5. Padrão: cópia servida pela própria SPA. */
+export function g5ModuleUrl(): string {
+  const custom = import.meta.env.VITE_G5_MODULE_URL as string | undefined;
+  if (custom) return custom;
+  return new URL(`${import.meta.env.BASE_URL}g5/sprint3/sprint3-module.js`, window.location.origin).href;
+}
+
+let modulePromise: Promise<G5Module> | null = null;
+let current: G5Module | null = null;
+
+function load(): Promise<G5Module> {
+  modulePromise ??= import(/* @vite-ignore */ g5ModuleUrl()).then((m: Partial<G5Module>) => {
+    if (typeof m.bootstrap !== "function" || typeof m.mount !== "function" || typeof m.unmount !== "function") {
+      throw new Error("Módulo do G5 não exporta bootstrap/mount/unmount");
+    }
+    return m as G5Module;
+  });
+  modulePromise.catch(() => (modulePromise = null)); // permite tentar de novo
+  return modulePromise;
+}
+
+let booted = false;
+
+export async function bootstrap(): Promise<void> {
+  const m = await load();
+  if (!booted) {
+    await m.bootstrap();
+    booted = true;
+  }
+}
 
 export async function mount(props: { domElement?: HTMLElement | null }): Promise<void> {
-  host = document.createElement("div");
-  host.dataset.smart40Module = "expedition";
-  host.dataset.smart40Group = "g5";
-  (props.domElement ?? document.body).appendChild(host);
-
-  const shadow = host.attachShadow({ mode: "open" });
-  const style = document.createElement("style");
-  style.textContent = [themeCss, indexCss, appCss, logisticsCss].map(scopeGroupCss).join("\n");
-  shadow.appendChild(style);
-  const container = document.createElement("div");
-  container.style.display = "block";
-  shadow.appendChild(container);
-
-  // Links internos do G5 (#ordens, #saidas…) rolam dentro da tela, sem mexer na rota do Shell.
-  const onClick = (e: Event) => {
-    const link = (e.target as HTMLElement | null)?.closest?.("a[href^='#']");
-    if (!link) return;
-    const id = link.getAttribute("href")!.slice(1);
-    const target = id ? shadow.getElementById(id) : null;
-    if (target) {
-      e.preventDefault();
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
-  shadow.addEventListener("click", onClick);
-  offAnchors = () => shadow.removeEventListener("click", onClick);
-
-  root = createRoot(container);
-  root.render(
-    <StrictMode>
-      <G5App />
-    </StrictMode>,
-  );
+  const m = await load();
+  if (!booted) await bootstrap();
+  const host = props.domElement ?? document.body;
+  await m.mount({
+    domElement: host,
+    onReset(entry) {
+      // Reset LOCAL do painel (já auditado pelo G5). Não manda nada para a planta.
+      console.info("[smart40/G5] reset local dos indicadores em", entry.at);
+      window.dispatchEvent(new CustomEvent("smart40:expedition:reset-local", { detail: entry }));
+    },
+  });
+  current = m;
 }
 
 export async function unmount(): Promise<void> {
-  root?.unmount();
-  offAnchors?.();
-  host?.remove();
-  root = null;
-  host = null;
-  offAnchors = null;
+  await current?.unmount();
+  current = null;
 }
