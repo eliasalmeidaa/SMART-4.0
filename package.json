@@ -22,6 +22,8 @@
     "stubs": "node stubs/server.mjs",
     "gateway": "npm start -w @smart40/gateway",
     "dev:all": "node scripts/dev-all.mjs",
+    "nodered:sim": "node mock/nodered_sim.js",
+    "dev:nodered": "node scripts/dev-all.mjs --nodered",
     "g5:sync": "node scripts/sync-g5.mjs"
   },
   "devDependencies": {

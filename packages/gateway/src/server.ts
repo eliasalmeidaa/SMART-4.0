@@ -81,6 +81,8 @@ export function createGateway(cfg: GatewayConfig, adapter: UpstreamAdapter): Gat
     } else if (cmd.target === "EXPEDITION" && cmd.action === "DISPATCH_ORDER") {
       const order = store.dispatchOrder(typeof cmd.params?.orderId === "string" ? cmd.params.orderId : undefined);
       message = order ? `Ordem ${order.orderId} despachada (simulada).` : "Nenhuma ordem pendente para despachar.";
+    } else if (adapter.notForwardedReason?.(cmd)) {
+      message = adapter.notForwardedReason(cmd)!;
     } else if (adapter.sendCommand(cmd)) {
       message = `${cmd.action} enviado à fonte "${adapter.name}". Nenhum hardware acionado.`;
     } else if (adapter.status !== "CONNECTED") {
@@ -193,7 +195,15 @@ export function createGateway(cfg: GatewayConfig, adapter: UpstreamAdapter): Gat
           case "/api/expedition/metrics":
             return send(res, 200, store.getLast("expedition.metrics") ?? null);
           case "/api/expedition/orders":
-            return send(res, 200, { orders: store.orders, isMock: true });
+            return send(res, 200, {
+              orders: store.orders,
+              // pedido atual vindo do Elipse (via Node-RED), quando a fonte for "nodered"
+              currentOrder: (adapter.details?.().pedidoAtual as unknown) ?? null,
+              isMock: true,
+            });
+          case "/api/plant/stations":
+            // estações, esteira e pedido da bancada (dados que ainda não cabem no contrato v0.1)
+            return send(res, 200, adapter.details?.() ?? { source: adapter.name, estacoes: null });
           case "/api/traceability/history":
             return send(res, 200, { items: store.getHistory(Number(url.searchParams.get("limit") ?? 50)) });
         }
@@ -226,6 +236,22 @@ export function createGateway(cfg: GatewayConfig, adapter: UpstreamAdapter): Gat
 
   server.on("upgrade", (req, socket, head) => {
     const url = new URL(req.url ?? "/", "http://gateway");
+
+    // ---- /edge: a FONTE (ex.: Node-RED da bancada) conecta na gateway. Token próprio, não é JWT de usuário.
+    if (url.pathname === "/edge") {
+      const token = url.searchParams.get("token") ?? req.headers["x-edge-token"];
+      if (!adapter.acceptEdge || !cfg.nodered.edgeToken || token !== cfg.nodered.edgeToken) {
+        audit("EDGE recusado: fonte não aceita /edge ou token inválido");
+        socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");
+        return socket.destroy();
+      }
+      wss.handleUpgrade(req, socket, head, (ws) => {
+        audit("EDGE conectado (fonte da bancada)");
+        adapter.acceptEdge!(ws);
+      });
+      return;
+    }
+
     if (url.pathname !== "/ws") {
       socket.write("HTTP/1.1 404 Not Found\r\n\r\n");
       return socket.destroy();

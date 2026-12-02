@@ -7,6 +7,7 @@ A SPA e os módulos G2–G5 **não mudam** quando um adaptador é trocado.
 | Adaptador | Status | Fonte (Guia Checklist) | Auth no servidor |
 |---|---|---|---|
 | `mock.ts` | ✅ pronto | `mock_server_smart40.js` (ws://localhost:8080) | token do mock (env `MOCK_WS_TOKEN`) |
+| `nodered.ts` | ✅ pronto | fluxo Node-RED da bancada (CLPs S7 + Elipse) — ver `docs/nodered/README.md` | modo edge: `EDGE_TOKEN` |
 | `ihm.ts` (G2) | ⏳ aguardando G2 | `ws://<IHM>:8081/telemetry`, `GET /api/status` | HMAC |
 | `robot.ts` (G3) | ⏳ aguardando G3 | `ws://<UR>:8082/realtime`, `GET /api/kinematics` | Bearer |
 | `traceability.ts` (G4) | ⏳ aguardando G4 | `POST /api/scan`, `ws://<QR>:8083/events` | `X-Scanner-Token` |

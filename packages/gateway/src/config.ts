@@ -39,14 +39,37 @@ export const config = {
   /** Origens permitidas (CORS + handshake WS). localhost/127.0.0.1 sempre liberados em dev. */
   allowedOrigins: list(env.SMART40_ALLOWED_ORIGINS, ["http://localhost:9000", "https://smart40-shell.vercel.app"]),
 
-  /** Fonte de dados. "mock" = mock_server_smart40.js do professor. Adaptadores reais: ver src/adapters/README.md */
-  source: (env.SMART40_SOURCE ?? "mock") as "mock",
+  /**
+   * Fonte de dados:
+   *  "mock"    = mock_server_smart40.js do professor (Sprint 1)
+   *  "nodered" = fluxo Node-RED da bancada (CLPs S7 + Elipse) — material "Grupo1-SPA-Nodered"
+   */
+  source: (env.SMART40_SOURCE ?? "mock") as "mock" | "nodered",
 
   mock: {
     url: env.MOCK_WS_URL ?? "ws://localhost:8080",
     /** Token do gateway no mock: fica SÓ no servidor. */
     token: env.MOCK_WS_TOKEN ?? "smart40-token-2026",
     reconnectMs: 1000,
+  },
+
+  nodered: {
+    /**
+     * "client": a gateway conecta no Node-RED (gateway no notebook, na mesma rede da bancada).
+     * "edge":   o Node-RED conecta na gateway em /edge?token=... (gateway na nuvem/Render).
+     */
+    mode: (env.NODERED_MODE ?? "client") as "client" | "edge",
+    url: env.NODERED_WS_URL ?? "ws://localhost:1880/ws",
+    /** Obrigatório no modo "edge". Sem ele, /edge recusa qualquer conexão. */
+    edgeToken: env.EDGE_TOKEN ?? "",
+    /** Prefixo da origem que o validarComando do Node-RED aceita: "unidade1" → "unidade1-grupo2". */
+    unitPrefix: env.NODERED_UNIT_PREFIX ?? "unidade1",
+    /**
+     * SEGURANÇA (runbook seção 8): por padrão a gateway NÃO repassa comandos ao Node-RED,
+     * porque o Trilho 3 do fluxo escreve no CLP (s7 out). Só ligar com autorização OT.
+     */
+    forwardCommands: env.NODERED_FORWARD_COMMANDS === "true",
+    reconnectMs: 2000,
   },
 
   /** Limite de comandos por conexão/cliente (runbook seção 3: limitação de taxa). */

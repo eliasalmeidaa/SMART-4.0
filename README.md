@@ -16,6 +16,7 @@ Ou em terminais separados: `npm run mock`, `npm run gateway`, `npm run dev`.
 | Comando | O que faz |
 |---|---|
 | `npm run dev:all` | mock + gateway + Shell juntos (Ctrl+C encerra tudo) |
+| `npm run dev:nodered` | simulador do Node-RED da bancada + gateway (fonte `nodered`) + Shell |
 | `npm run gateway` | API Gateway em http://localhost:8090 |
 | `npm run lint` | typecheck de todos os pacotes |
 | `npm test` | testes (contrato, GatewayClient, API Gateway) |
@@ -39,10 +40,11 @@ Para voltar ao modo da Sprint 1 (Shell direto no mock), use `VITE_SMART40_MODE=m
 │ login → JWT · Origin/CORS · allowlist de comandos · limite de taxa · auditoria │
 │ tudo sai no contrato Smart40Event · adaptadores por fonte (src/adapters/)     │
 └───────────────┬────────────────────────────────────────────────────────────┘
-          mock_server_smart40.js (hoje)  →  APIs reais dos G2–G5 (quando entregarem)
+   mock_server_smart40.js  |  Node-RED da bancada (CLPs S7 + Elipse)  |  APIs dos G2–G5 (quando entregarem)
 ```
 
 Decisão registrada em [`docs/ADR-002-spa-unica-api-gateway.md`](docs/ADR-002-spa-unica-api-gateway.md).
+Ligação com a bancada (Node-RED): [`docs/nodered/README.md`](docs/nodered/README.md).
 
 ## Estrutura
 
@@ -74,7 +76,9 @@ stubs/                 [G1] módulos FAKE só para testar carregamento remoto (n
 | GET | `/api/traceability/history?limit=50` | histórico de peças, sem duplicata (G4) | JWT |
 | POST | `/api/traceability/scan` | leitura manual simulada (G4) | JWT |
 | GET | `/api/expedition/metrics` | último `expedition.metrics` (G5) | JWT |
-| GET | `/api/expedition/orders` | ordens de expedição MOCK (G5) | JWT |
+| GET | `/api/expedition/orders` | ordens de expedição MOCK + `currentOrder` do Elipse (G5) | JWT |
+| GET | `/api/plant/stations` | estações, esteira e pedido da bancada (fonte `nodered`) | JWT |
+| WS | `/edge?token=EDGE_TOKEN` | entrada do Node-RED da bancada (modo edge, gateway na nuvem) | EDGE_TOKEN |
 
 Comandos permitidos (o resto é `REJECTED`): MACHINE `START/STOP/RESET/EMERGENCY_STOP/SET_MODE` ·
 CONVEYOR `START/STOP` · ROBOT `START/STOP/JOG/GRIPPER_OPEN/GRIPPER_CLOSE` · TRACEABILITY `MANUAL_SCAN` · EXPEDITION `DISPATCH_ORDER`.
