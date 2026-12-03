@@ -1,8 +1,9 @@
 /**
  * REPASSE de telemetria crua (G1: gateway → Shell). Não é um Smart40Event.
  *
- * Usado quando um grupo publica, pela bancada, um bloco no formato PRÓPRIO dele que a tela
- * do grupo já entende — hoje o G5 (`estacoes.expedicao`, schemaVersion "1.0", proposta do G5).
+ * Usado para entregar à SPA o JSON da bancada no formato que as telas dos grupos já entendem:
+ *  - G2: o JSON do nó "consolidar" do Node-RED (estacoes.<nome>.status);
+ *  - G5: o bloco `estacoes.expedicao` (schemaVersion "1.0", proposta do G5).
  * A gateway NÃO traduz nem altera o conteúdo; o Shell publica `payload` como
  * `smart40:telemetria` (LEGACY_TELEMETRY_EVENT), que é o evento que a tela do G5 escuta.
  *

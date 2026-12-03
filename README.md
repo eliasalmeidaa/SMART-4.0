@@ -45,6 +45,7 @@ Para voltar ao modo da Sprint 1 (Shell direto no mock), use `VITE_SMART40_MODE=m
 
 Decisão registrada em [`docs/ADR-002-spa-unica-api-gateway.md`](docs/ADR-002-spa-unica-api-gateway.md).
 Ligação com a bancada (Node-RED): [`docs/nodered/README.md`](docs/nodered/README.md).
+Tela do G2 (Sprint 3) na aba `/operacao`: `npm run g2:sync` atualiza a tela compilada do G2; dados e comandos passam pela gateway (ver `docs/nodered/README.md`, seção Grupo 2).
 Tela do G5 (Sprint 3) na aba `/expedicao`: `npm run g5:sync` atualiza o painel compilado do G5; os dados do G5 chegam pela `/edge` e são repassados sem alteração (ver `docs/nodered/README.md`, seção Grupo 5).
 
 ## Estrutura

@@ -1,0 +1,5 @@
+Projeto do Grupo 2 (IHM Siemens), copiado SEM ALTERAÇÃO.
+Origem: https://github.com/jeffsilva03/projetoFFE-grupo2
+Branch: Sprint3
+Commit: c18fe2abfd84dc87099004e36d1e960b23fe9128 (25/11/2026)
+Atualizar: copiar de novo a branch do G2 e rodar npm run g2:sync

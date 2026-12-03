@@ -157,3 +157,23 @@ $env:EDGE_URL="ws://localhost:8090/edge?token=uma-senha-longa"; node mock/g5_edg
 ```
 
 > Os números desse exemplo são fictícios (unitId `FIXTURE-N2`). Servem só para provar o transporte.
+
+---
+
+## Grupo 2 — IHM Siemens (tela na aba `/operacao`)
+
+A tela é a da branch `Sprint3` do repositório do G2 (`grupos/g2-ihm`, sem alteração; ver `ORIGEM-G1.txt`).
+`npm run g2:sync` roda o build de integração do G2 e copia `painel-ihm.js`/`.css` para a SPA.
+
+O que o Shell entrega ao G2 (como o código do G2 pede em `src/comandos/shellLocal.ts`):
+
+| O G2 espera | Como o G1 entrega |
+|---|---|
+| evento `smart40:telemetria` com o JSON do nó `consolidar` (`estacoes.<nome>.status`) | a gateway repassa o JSON do Node-RED inteiro, sem alterar |
+| uma conexão (`socket`) no `mount` para enviar `{ tipo: "comando", comando: { origem: "unidade1-grupo2", acao } }` | `apps/ihm/src/index.ts` converte para `command.requested` (START/STOP/RESET/EMERGENCY_STOP) → gateway valida → Node-RED recebe `{ acao, origem: "unidade1-grupo2" }` |
+
+**Testar sem a bancada:** `npm.cmd run dev:nodered` → aba **G2 · IHM Siemens** → botão **Sprint 3 · Comandos**.
+STOP/START/EMERGÊNCIA/RESET aparecem como **CONFIRMADO** na trilha de auditoria do G2.
+
+**Na bancada**, com `NODERED_FORWARD_COMMANDS` desligado (padrão), o comando é validado e registrado, mas não chega ao CLP:
+a tela do G2 marca *tempo esgotado*, porque a máquina não mudou. Ligar só com autorização OT.

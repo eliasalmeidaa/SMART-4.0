@@ -173,3 +173,30 @@ describe("repasse do bloco do G5 (estacoes.expedicao)", () => {
     }
   });
 });
+
+describe("repasse do JSON do Node-RED (G2)", () => {
+  it("o JSON do nó consolidar vai inteiro para a SPA, além dos eventos do contrato", async () => {
+    const adapter = new NodeRedAdapter({ ...config.nodered, mode: "edge" });
+    const gw = createGateway({ ...config, source: "nodered", nodered: { ...config.nodered, mode: "edge", edgeToken: "edge-g2" } }, adapter);
+    const port = await gw.listen(0);
+    try {
+      const edge = new WebSocket(`ws://127.0.0.1:${port}/edge?token=edge-g2`);
+      await new Promise((res) => edge.on("open", res));
+      const r = await fetch(`http://127.0.0.1:${port}/api/auth/login`, { method: "POST", body: JSON.stringify({ token: "aluno-token-grupo2" }) });
+      const { accessToken } = (await r.json()) as { accessToken: string };
+      const ws = new WebSocket(`ws://127.0.0.1:${port}/ws?access_token=${accessToken}`);
+      const got: { kind?: string; type?: string; payload?: unknown }[] = [];
+      ws.on("message", (b) => got.push(JSON.parse(b.toString())));
+      await new Promise((res) => ws.on("open", res));
+      const nr = payload();
+      edge.send(JSON.stringify(nr));
+      await wait(80);
+      expect(got.find((m) => m.kind === "telemetria.passthrough")?.payload).toEqual(nr);
+      expect(got.some((m) => m.type === "machine.telemetry")).toBe(true);
+      ws.close();
+      edge.close();
+    } finally {
+      await gw.close();
+    }
+  });
+});

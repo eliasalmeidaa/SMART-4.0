@@ -144,8 +144,10 @@ export class NodeRedAdapter implements UpstreamAdapter {
     } catch {
       return;
     }
-    // Bloco do G5 (estacoes.expedicao, formato próprio do G5): repassa EXATAMENTE como veio.
-    if (hasG5ExpeditionBlock(data)) {
+    // Repasse SEM alteração para a SPA (smart40:telemetria):
+    //  - o JSON do nó "consolidar" do Node-RED inteiro → a tela do G2 lê estacoes.<nome>.status;
+    //  - o bloco do G5 (estacoes.expedicao com schemaVersion) → a tela do G5.
+    if (isNodeRedTelemetry(data) || hasG5ExpeditionBlock(data)) {
       this.onPassthrough({
         kind: TELEMETRY_PASSTHROUGH,
         source: `nodered/${this.opts.mode}`,
