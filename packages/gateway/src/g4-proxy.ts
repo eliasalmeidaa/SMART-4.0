@@ -1,4 +1,8 @@
 /**
+ * Portas de grupos com servidor próprio na API Gateway do G1:
+ *   G4 (Estação Estoque) :8094 → gateway.cjs do G4 (:3000)
+ *   G3 (Robô UR)         :8093 → server.mjs do G3 (:3001)
+ *
  * Porta do G4 na API Gateway do G1 (padrão :8094).
  *
  * O G4 entregou a "versão planta" da Estação Estoque: uma página compilada + o gateway próprio
@@ -16,24 +20,35 @@ import { connect } from "node:net";
 
 export interface G4ProxyOptions {
   port: number;
-  /** Endereço do gateway do G4 (http://host:porta). */
+  /** Endereço do servidor do grupo (http://host:porta). */
   upstream: string;
   audit: (msg: string) => void;
 }
 
-const PAGINA_FORA = (upstream: string) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
-<title>G4 · Estoque — sem conexão</title>
+/** Porta genérica de um grupo que tem servidor próprio (G3, G4): repassa HTTP/WS e audita escritas. */
+export interface GroupProxyOptions extends G4ProxyOptions {
+  /** Ex.: "G3", "G4" (aparece no log). */
+  label: string;
+  /** Título da página exibida quando o servidor do grupo não responde. */
+  titulo: string;
+  /** Instrução de como ligar o servidor do grupo (HTML simples). */
+  comoIniciar: string;
+  /** Escritas que mexem na planta: texto para o log, ou null. */
+  descreverEscrita?: (req: IncomingMessage) => string | null;
+}
+
+const PAGINA_FORA = (o: Pick<GroupProxyOptions, "upstream" | "titulo" | "comoIniciar">) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<title>${o.titulo} — sem conexão</title>
 <style>body{margin:0;font-family:Roboto,system-ui,sans-serif;background:#0f172a;color:#f8fafc;display:grid;place-items:center;min-height:100vh}
 main{max-width:560px;padding:24px;border:1px solid #334155;border-radius:8px;background:#1e293b}h1{font-size:18px;margin:0 0 12px}
 p{color:#94a3b8;line-height:1.5}code{color:#22d3ee}</style></head><body><main>
-<h1>Gateway do G4 (Estação Estoque) não está rodando</h1>
-<p>A API Gateway do G1 tentou repassar para <code>${upstream}</code> e não obteve resposta.</p>
-<p>No PC da bancada, abra <code>grupos/g4-estoque/iniciar.bat</code> (ou <code>node gateway.cjs</code> nessa pasta),
-ligado ao Wi-Fi <b>Smart 4.0</b>. Esta página tenta de novo sozinha a cada 5 s.</p>
+<h1>Servidor do ${o.titulo} não está rodando</h1>
+<p>A API Gateway do G1 tentou repassar para <code>${o.upstream}</code> e não obteve resposta.</p>
+<p>${o.comoIniciar} Esta página tenta de novo sozinha a cada 5 s.</p>
 </main><script>setTimeout(()=>location.reload(),5000)</script></body></html>`;
 
-/** Escritas que mexem na planta ou no Gestor: vão para o log de auditoria do G1. */
-function descreverEscrita(req: IncomingMessage): string | null {
+/** G4 — escritas que mexem na planta ou no Gestor: vão para o log de auditoria do G1. */
+function descreverEscritaG4(req: IncomingMessage): string | null {
   const path = (req.url ?? "").split("?")[0];
   if (req.method === "POST" && path === "/api/pedidos") return "PEDIDO enviado ao MES (a planta executa)";
   if (req.method === "PUT" && path === "/api/estoque/magazine") return "CONFERÊNCIA do magazine (corrige o Gestor)";
@@ -41,7 +56,26 @@ function descreverEscrita(req: IncomingMessage): string | null {
   return null;
 }
 
-export function createG4Proxy(opts: G4ProxyOptions): { server: Server; listen(): Promise<number>; close(): Promise<void> } {
+/** Qualquer método que não seja leitura em /api/ é escrita. */
+function escritaGenerica(req: IncomingMessage): string | null {
+  const path = (req.url ?? "").split("?")[0];
+  if (req.method !== "GET" && req.method !== "HEAD" && req.method !== "OPTIONS" && path.startsWith("/api/")) return `${req.method} ${req.url}`;
+  return null;
+}
+
+export function createG4Proxy(opts: G4ProxyOptions) {
+  return createGroupProxy({
+    ...opts,
+    label: "G4",
+    titulo: "G4 (Estação Estoque)",
+    comoIniciar:
+      'No PC da bancada, abra <code>grupos/g4-estoque/iniciar.bat</code> (ou <code>node gateway.cjs</code> nessa pasta), ligado ao Wi-Fi <b>Smart 4.0</b>.',
+    descreverEscrita: descreverEscritaG4,
+  });
+}
+
+export function createGroupProxy(opts: GroupProxyOptions): { server: Server; listen(): Promise<number>; close(): Promise<void> } {
+  const descreverEscrita = opts.descreverEscrita ?? escritaGenerica;
   const up = new URL(opts.upstream);
   const upPort = Number(up.port || 80);
 
@@ -50,21 +84,21 @@ export function createG4Proxy(opts: G4ProxyOptions): { server: Server; listen():
     const proxied = request(
       { host: up.hostname, port: upPort, method: req.method, path: req.url, headers: { ...req.headers, host: up.host } },
       (pres) => {
-        if (escrita) opts.audit(`G4 ${escrita} → HTTP ${pres.statusCode}`);
+        if (escrita) opts.audit(`${opts.label} ${escrita} → HTTP ${pres.statusCode}`);
         res.writeHead(pres.statusCode ?? 502, pres.headers);
         pres.pipe(res);
       },
     );
     proxied.on("error", () => {
-      if (escrita) opts.audit(`G4 ${escrita} → FALHOU (gateway do G4 fora do ar)`);
+      if (escrita) opts.audit(`${opts.label} ${escrita} → FALHOU (servidor do ${opts.label} fora do ar)`);
       if (res.headersSent) return void res.destroy();
       const accept = String(req.headers.accept ?? "");
       if ((req.url ?? "").startsWith("/api/") || !accept.includes("text/html")) {
         res.writeHead(502, { "Content-Type": "application/json; charset=utf-8" });
-        res.end(JSON.stringify({ erro: "G4_FORA_DO_AR", mensagem: `Gateway do G4 sem resposta em ${opts.upstream}` }));
+        res.end(JSON.stringify({ erro: `${opts.label}_FORA_DO_AR`, mensagem: `Servidor do ${opts.label} sem resposta em ${opts.upstream}` }));
       } else {
         res.writeHead(502, { "Content-Type": "text/html; charset=utf-8" });
-        res.end(PAGINA_FORA(opts.upstream));
+        res.end(PAGINA_FORA(opts));
       }
     });
     req.pipe(proxied);

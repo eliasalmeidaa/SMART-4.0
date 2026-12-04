@@ -36,9 +36,19 @@ function isolateGroupCss(): Plugin {
 
 const headers = { "Access-Control-Allow-Origin": "*" };
 
+/**
+ * A tela do G3 (Robô UR) chama o servidor dela por caminhos relativos (/api/status, /api/montagem/...,
+ * /api/robo/comando). Na SPA esses caminhos vão para a porta do G3 na API Gateway do G1 (:8093),
+ * que repassa ao server.mjs do G3 e audita os comandos. Endereço: VITE_G3_GATEWAY_URL.
+ */
+const g3Gateway = process.env.VITE_G3_GATEWAY_URL ?? "http://localhost:8093";
+const proxyG3 = Object.fromEntries(
+  ["/api/status", "/api/montagem", "/api/robo", "/api/garra"].map((p) => [p, { target: g3Gateway, changeOrigin: false }]),
+);
+
 export default defineConfig({
   plugins: [isolateGroupCss(), react(), appShellRoutesApi()],
-  server: { port: 9000, strictPort: true, host: true, headers },
-  preview: { port: 9000, strictPort: true, host: true, headers },
+  server: { port: 9000, strictPort: true, host: true, headers, proxy: proxyG3 },
+  preview: { port: 9000, strictPort: true, host: true, headers, proxy: proxyG3 },
   build: { sourcemap: false },
 });
