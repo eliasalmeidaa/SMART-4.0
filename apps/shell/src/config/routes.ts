@@ -39,10 +39,10 @@ export const MODULE_ROUTES: ModuleRoute[] = [
   },
   {
     app: "@smart40/rastreabilidade-qrcode",
-    path: "/rastreabilidade",
-    label: "Rastreabilidade",
+    path: "/estoque",
+    label: "Estoque",
     group: 4,
-    title: "Rastreabilidade, Visão & QR Code",
+    title: "Estação Estoque",
     devUrl: "http://localhost:8083",
     consumes: ["traceability.piece-scanned", "connection.state"],
     emits: ["command.requested"],

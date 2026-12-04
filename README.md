@@ -31,7 +31,7 @@ Para voltar ao modo da Sprint 1 (Shell direto no mock), use `VITE_SMART40_MODE=m
 
 ```text
 ┌──────────── SPA única: App Shell + módulos (1 build, 1 deploy) ────────────┐
-│ /operacao → apps/ihm   /robo → apps/robot   /rastreabilidade → apps/traceability │
+│ /operacao → apps/ihm   /robo → apps/robot   /estoque → apps/traceability │
 │ /expedicao → apps/expedition        barramento window "smart40:*"            │
 │ window.smart40.api.get/post  (REST com JWT, o token fica só no Shell)        │
 └───────────────┬────────────────────────────────────────────────────────────┘
@@ -54,7 +54,7 @@ Tela do G5 (Sprint 3) na aba `/expedicao`: `npm run g5:sync` atualiza o painel c
 apps/shell/            [G1] Host Single-SPA, navegação, GatewayClient, cliente da API Gateway
 apps/ihm/              [G2] @smart40/ihm-siemens            (provisório até o G2 entregar)
 apps/robot/            [G3] @smart40/robo-ur                (provisório até o G3 entregar)
-apps/traceability/     [G4] @smart40/rastreabilidade-qrcode (provisório até o G4 entregar)
+apps/traceability/     [G4] @smart40/rastreabilidade-qrcode → tela da Estação Estoque (grupos/g4-estoque)
 apps/expedition/       [G5] @smart40/expedicao-oee          (provisório até o G5 entregar)
 packages/contracts/    [G1] Tipos, envelope Smart40Event, helpers do barramento, adaptador do mock
 packages/ui/           [G1] theme.css + IndustrialButton, StatusLed, DataTable, AlertBanner, ProvisionalModule
@@ -105,7 +105,7 @@ Carregamento: **local** (monorepo, padrão) → override do import-map-overrides
 | `/` | Visão geral (do Shell) | G1 | — |
 | `/operacao` | `@smart40/ihm-siemens` | G2 | http://localhost:8081/smart40-ihm-siemens.js |
 | `/robo` | `@smart40/robo-ur` | G3 | http://localhost:8082/smart40-robo-ur.js |
-| `/rastreabilidade` | `@smart40/rastreabilidade-qrcode` | G4 | http://localhost:8083/smart40-rastreabilidade.js |
+| `/estoque` | `@smart40/rastreabilidade-qrcode` | G4 | http://localhost:8083/smart40-rastreabilidade.js |
 | `/expedicao` | `@smart40/expedicao-oee` | G5 | http://localhost:8084/smart40-expedicao-oee.js |
 
 Endpoints do Shell: `/importmap.json` e `/api/app-shell/routes`.

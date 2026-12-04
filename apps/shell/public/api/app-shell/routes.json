@@ -20,8 +20,8 @@
       "app": "@smart40/robo-ur"
     },
     {
-      "path": "/rastreabilidade",
-      "label": "Rastreabilidade",
+      "path": "/estoque",
+      "label": "Estoque",
       "group": 4,
       "app": "@smart40/rastreabilidade-qrcode"
     },
