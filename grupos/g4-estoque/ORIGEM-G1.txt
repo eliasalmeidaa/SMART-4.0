@@ -1,5 +1,14 @@
-Projeto do Grupo 4 (Estação Estoque), copiado SEM ALTERAÇÃO.
-Origem: https://github.com/gabrielle-senai/estacao-estoque-simulacao
+Projeto do Grupo 4 (Estação Estoque — VERSÃO PLANTA), copiado SEM ALTERAÇÃO, com UMA exceção:
+
+  config.json → o campo gestor.senha foi APAGADO, porque este repositório é público
+  (runbook seção 8: nada de senha em repositório). Antes de rodar na bancada,
+  preencha a senha do Gestor de Estoque no config.json DO PC DA BANCADA (peça ao G4)
+  e NÃO faça commit desse arquivo com a senha.
+
+Origem: https://github.com/gabrielle-senai/Estacao1_Estoque
 Branch: main
-Commit: b8fbdd9 (04/12/2026)
-Observação do próprio G4 (README): esta é a VERSÃO DE DEMONSTRAÇÃO, com simulador no navegador; a versão que conecta na máquina é outro projeto.
+Commit: f23644e (26/11/2026)
+Substitui a versão de demonstração (gabrielle-senai/estacao-estoque-simulacao).
+
+Como rodar: dois cliques em iniciar.bat (ou: node gateway.cjs). A página abre em http://localhost:3000.
+Na SPA, ela aparece na aba G4 · Estoque pela API Gateway do G1 (porta 8094).
