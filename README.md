@@ -17,6 +17,7 @@ Ou em terminais separados: `npm run mock`, `npm run gateway`, `npm run dev`.
 |---|---|
 | `npm run dev:all` | mock + gateway + Shell juntos (Ctrl+C encerra tudo) |
 | `npm run dev:nodered` | simulador do Node-RED da bancada + gateway (fonte `nodered`) + Shell |
+| `npm run bancada` | **PC da bancada:** gateway em modo `/edge` (Node-RED do G2/G5 conecta nela) + servidores do G3 e G4. Gera o `EDGE_TOKEN` em `packages/gateway/.env` (fora do git) e mostra o endereço para passar aos grupos. Comandos à planta desligados. `-- --tela` sobe também a SPA local |
 | `npm run gateway` | API Gateway em http://localhost:8090 |
 | `npm run lint` | typecheck de todos os pacotes |
 | `npm test` | testes (contrato, GatewayClient, API Gateway) |
