@@ -1,0 +1,2 @@
+{"correlation_id": "replay-001", "qrCode": "QR-SMART40-2026-001-A", "resultado": "INSPECTED_OK", "pontuacaoQualidade": 94.0, "timestamp": "2026-11-25T22:07:07.778404+00:00", "station": "MONTAGEM", "order_id": null}
+{"correlation_id": "replay-002", "qrCode": "QR-SMART40-2026-002-B", "resultado": "INSPECTED_NOK", "pontuacaoQualidade": 62.0, "timestamp": "2026-11-25T22:07:07.778468+00:00", "station": "MONTAGEM", "order_id": null}

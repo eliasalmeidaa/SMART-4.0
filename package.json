@@ -25,7 +25,8 @@
     "nodered:sim": "node mock/nodered_sim.js",
     "dev:nodered": "node scripts/dev-all.mjs --nodered",
     "g5:sync": "node scripts/sync-g5.mjs",
-    "g2:sync": "node scripts/sync-g2.mjs"
+    "g2:sync": "node scripts/sync-g2.mjs",
+    "g3:sync": "node scripts/sync-g3.mjs"
   },
   "devDependencies": {
     "jsdom": "^25.0.1",

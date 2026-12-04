@@ -1,0 +1,22 @@
+Projeto do Grupo 3 (Robô UR — V5 Controle Supervisionado), copiado SEM ALTERAÇÃO de:
+  https://github.com/Denisssn902/smart4.0 (main, 0cbeaba, 04/12/2026), pasta Projeto_Smart40_V5_Controle_Supervisionado
+
+Ficaram de fora só os arquivos .md (documentação que o G1 já tem):
+  - ENTREGAVEIS-SPRINT3-GRUPO2.md
+  - README.md
+  - VALIDACAO-BANCADA.md
+  - INTEGRACAO-REAL-LEIA.md
+  - ANALISE-NODERED-MONTAGEM.md
+  - MONITORAMENTO-REAL.md
+  - ATUALIZACAO-DIAGNOSTICO.md
+  - docs/REVISAO-FONTES-V3.md
+  - docs/cobot_events_contract_v1.md
+  - docs/evidence/sprint3/RELATORIO-TESTES.md
+
+O G1 acrescentou apenas este arquivo e um .gitignore (node_modules, dist, .venv, banco local).
+
+Observação para o G3: o package-lock.json está desatualizado (falta nodes7); npm ci falha.
+Use npm install até o G3 corrigir.
+
+Como rodar o servidor do G3 (lê o CLP da Montagem e o painel do UR): node server.mjs (porta 3001).
+Controle real do robô (play/pause/stop) só com SMART40_COMMISSIONED=true — trava do próprio G3.

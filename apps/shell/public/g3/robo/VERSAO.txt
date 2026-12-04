@@ -1,0 +1,2 @@
+Tela do Grupo 3 (gerada por npm run g3:sync a partir de grupos/g3-robo)
+gerado em: 2026-12-04T22:51:45.576Z

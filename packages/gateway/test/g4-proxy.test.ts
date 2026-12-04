@@ -54,3 +54,35 @@ describe("porta do G4 na gateway do G1", () => {
     expect((await fetch(`http://127.0.0.1:${port}/api/estoque/estado`)).status).toBe(502);
   });
 });
+
+describe("porta do G3 na gateway do G1", () => {
+  it("repassa /api/status e audita o comando do robô sem decidir por ele", async () => {
+    const { createGroupProxy } = await import("../src/g4-proxy");
+    const g3 = createServer((req, res) => {
+      res.writeHead(req.url?.startsWith("/api/robo/comando") ? 403 : 200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ rota: `${req.method} ${req.url}`, origin: req.headers.origin ?? null }));
+    });
+    await new Promise<void>((r) => g3.listen(0, r));
+    const logs: string[] = [];
+    const proxy = createGroupProxy({
+      port: 0,
+      upstream: `http://127.0.0.1:${(g3.address() as { port: number }).port}`,
+      label: "G3",
+      titulo: "G3 (Robô UR)",
+      comoIniciar: "rode node server.mjs",
+      audit: (m) => logs.push(m),
+    });
+    const port = await proxy.listen();
+    try {
+      expect((await (await fetch(`http://127.0.0.1:${port}/api/status`)).json()).rota).toBe("GET /api/status");
+      // a origem do navegador é repassada SEM troca: quem bloqueia comando de outra origem é o G3
+      const cmd = await fetch(`http://127.0.0.1:${port}/api/robo/comando?acao=play`, { method: "POST", headers: { origin: "http://localhost:9000" } });
+      expect(cmd.status).toBe(403);
+      expect((await cmd.json()).origin).toBe("http://localhost:9000");
+      expect(logs[0]).toMatch(/G3 POST \/api\/robo\/comando\?acao=play → HTTP 403/);
+    } finally {
+      await proxy.close();
+      await new Promise<void>((r) => g3.close(() => r()));
+    }
+  });
+});

@@ -1,0 +1,15 @@
+SMART 4.0 — V5 / CONTROLE DE PROGRAMA SUPERVISIONADO
+
+1. Encerre os servidores antigos (Ctrl+C), extraia o ZIP e abra sua pasta.
+2. Se necessário instale dependências com npm.cmd install. Para baixar, habilite Ethernet temporariamente; antes da bancada desative Ethernet e use Wi-Fi da bancada.
+3. Terminal 1: npm.cmd run diagnostico
+4. Terminal 2: npm.cmd run dev
+5. Acesse http://localhost:8082.
+
+O backend implementa Play/Pause/Stop pelo Dashboard Server oficial UR. Não é um sistema de segurança. Os comandos são bloqueados por padrão; somente o integrador responsável pela bancada pode comissionar a interface após avaliar riscos, validar o programa e os intertravamentos reais e aprovar a operação remota coordenada com o CLP. O software não substitui os circuitos de segurança físicos. Mesmo com comissionamento, falha de leitura, segurancaOK=false, emergência, programa divergente ou modo não remoto impedem os comandos; início exige ainda condicaoIniciar=true e os demais estados exigidos. Não force nem inverta sinais. Nenhuma escrita S7, nenhum movimento direto, nenhum comando para a garra. Stop não é parada de emergência.
+
+A demonstração local no fim da página tem três botões funcionais e não envia nenhum comando ao equipamento. É separada da telemetria real. Não a apresente como atuação física.
+
+Testes Node com controlador simulado: npm test. Não houve teste físico nem validação dos intertravamentos. O backup Node-RED confirma o mapa da montagem, mas também contém um espelho dos dados DB102 na estação de estoque; não prova que qualquer um dos dois seja o sinal da IHM. Os dados contraditórios de segurança impedem autorizar atuação no momento. Não substituímos endereço nem sinal por suposição.
+
+Referência: https://www.universal-robots.com/articles/ur/dashboard-server-e-series-port-29999/

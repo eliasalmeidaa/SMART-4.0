@@ -81,6 +81,15 @@ export const config = {
     upstream: env.G4_UPSTREAM ?? "http://localhost:3000",
   },
 
+  /**
+   * Porta do G3 (Robô UR): a gateway do G1 repassa para o server.mjs do G3 (CLP Montagem + painel UR).
+   * G3_PROXY_PORT=0 desliga.
+   */
+  g3: {
+    port: Number(env.G3_PROXY_PORT ?? 8093),
+    upstream: env.G3_UPSTREAM ?? "http://127.0.0.1:3001",
+  },
+
   /** Limite de comandos por conexão/cliente (runbook seção 3: limitação de taxa). */
   commandRateLimit: { perSecond: Number(env.SMART40_CMD_RATE ?? 5) },
 

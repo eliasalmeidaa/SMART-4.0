@@ -8,7 +8,7 @@ import { config } from "./config";
 import { createGateway } from "./server";
 import { MockAdapter } from "./adapters/mock";
 import { NodeRedAdapter } from "./adapters/nodered";
-import { createG4Proxy } from "./g4-proxy";
+import { createG4Proxy, createGroupProxy } from "./g4-proxy";
 import type { UpstreamAdapter } from "./adapters/types";
 
 const adapters: Record<string, () => UpstreamAdapter> = {
@@ -48,6 +48,27 @@ const g4 =
     : null;
 const g4Port = g4 ? await g4.listen() : 0;
 
+const g3 =
+  config.g3.port > 0
+    ? createGroupProxy({
+        ...config.g3,
+        label: "G3",
+        titulo: "G3 (Robô UR)",
+        comoIniciar:
+          'No PC da bancada, na pasta <code>grupos/g3-robo</code>, rode <code>node server.mjs</code> (ligado ao Wi-Fi <b>Smart 4.0</b>).',
+        descreverEscrita: (req) => {
+          const url = req.url ?? "";
+          if (req.method === "POST" && url.startsWith("/api/robo/comando")) {
+            const acao = new URL(url, "http://x").searchParams.get("acao") ?? "?";
+            return `COMANDO do robô UR: ${acao} (o servidor do G3 decide se executa)`;
+          }
+          return req.method !== "GET" && req.method !== "OPTIONS" && url.startsWith("/api/") ? `${req.method} ${url}` : null;
+        },
+        audit: (m) => console.log(`[gateway/audit] ${new Date().toISOString()} ${m}`),
+      })
+    : null;
+const g3Port = g3 ? await g3.listen() : 0;
+
 
 if (!config.jwt.secretFromEnv) {
   console.warn("[gateway] SMART40_JWT_SECRET não definido: usando segredo aleatório (tokens expiram ao reiniciar).");
@@ -59,11 +80,12 @@ console.log(`
 HTTP  http://localhost:${port}/api/health
 WS    ws://localhost:${port}/ws?access_token=<JWT>
 Login POST /api/auth/login  { "token": "aluno-token-grupo1" }
+G3    http://localhost:${g3Port || "-"}  →  ${g3 ? config.g3.upstream : "desligado"} (Robô UR)
 G4    http://localhost:${g4Port || "-"}  →  ${g4 ? config.g4.upstream : "desligado"} (Estação Estoque)
 Fonte: ${sourceInfo()}
 ================================================================
 `);
 
-const shutdown = () => void Promise.all([gw.close(), g4?.close()]).then(() => process.exit(0));
+const shutdown = () => void Promise.all([gw.close(), g4?.close(), g3?.close()]).then(() => process.exit(0));
 process.on("SIGINT", shutdown);
 process.on("SIGTERM", shutdown);
