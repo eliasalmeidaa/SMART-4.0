@@ -11,9 +11,14 @@ function go(e: MouseEvent<HTMLAnchorElement>) {
   navigateToUrl(e.currentTarget.href);
 }
 
+/** ?embed=1 → só a área do módulo (usado nas miniaturas da Visão geral). */
+export const isEmbed = () => new URLSearchParams(window.location.search).has("embed");
+
 export function Layout({ children }: { children: ReactNode }) {
   const path = usePathname();
   const emergency = useLastEvent("machine.emergency");
+
+  if (isEmbed()) return <main className="shell__main shell__main--embed">{children}</main>;
 
   return (
     <div className="shell">

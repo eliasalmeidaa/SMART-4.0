@@ -1,5 +1,6 @@
 import { requestCommand, type CommandAction, type MachineStatus } from "@smart40/contracts";
 import { AlertBanner, DataTable, IndustrialButton, StatusLed, type LedColor } from "@smart40/ui";
+import { GroupPreviews } from "../components/GroupPreviews";
 import { useEventLog, useLastEvent } from "../hooks/useBus";
 
 const STATUS_LED: Record<MachineStatus, { color: LedColor; label: string }> = {
@@ -96,6 +97,8 @@ export function Overview() {
           </p>
         </section>
       </div>
+
+      <GroupPreviews />
 
       <section className="smart-card">
         <div className="smart-card-header"><span className="smart-card-title">Log do barramento smart40:*</span></div>
