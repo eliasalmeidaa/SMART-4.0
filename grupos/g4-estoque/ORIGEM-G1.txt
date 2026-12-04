@@ -1,0 +1,5 @@
+Projeto do Grupo 4 (Estação Estoque), copiado SEM ALTERAÇÃO.
+Origem: https://github.com/gabrielle-senai/estacao-estoque-simulacao
+Branch: main
+Commit: b8fbdd9 (04/12/2026)
+Observação do próprio G4 (README): esta é a VERSÃO DE DEMONSTRAÇÃO, com simulador no navegador; a versão que conecta na máquina é outro projeto.
