@@ -1,0 +1,40 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?configure RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:?configure RABBITMQ_PASS}
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+  cobot-api:
+    build: ./cobot-service
+    environment:
+      COBOT_MODE: replay
+      COBOT_DB: /data/cobot.sqlite3
+    ports:
+      - "127.0.0.1:8085:8080"
+    volumes:
+      - cobot_data:/data
+  cobot-consumer:
+    build: ./cobot-service
+    command: ["python","queue_consumer.py"]
+    environment:
+      COBOT_DB: /data/cobot.sqlite3
+      AMQP_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASS}@rabbitmq:5672/
+      COBOT_QUEUE: cobot_events
+    volumes:
+      - cobot_data:/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+volumes:
+  rabbitmq_data:
+  cobot_data:

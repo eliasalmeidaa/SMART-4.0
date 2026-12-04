@@ -1,0 +1,319 @@
+{
+  "source": "flows (1).json — aba MONTAGEM",
+  "plc": {
+    "ip": "192.168.150.30",
+    "port": 102,
+    "rack": 0,
+    "slot": 1
+  },
+  "variables": [
+    {
+      "addr": "DB57,I2",
+      "name": "numeroOP"
+    },
+    {
+      "addr": "DB57,X4.1",
+      "name": "finishOP"
+    },
+    {
+      "addr": "DB57,X4.2",
+      "name": "startOP"
+    },
+    {
+      "addr": "DB57,X6.0",
+      "name": "ocupado"
+    },
+    {
+      "addr": "DB57,X6.1",
+      "name": "aguardando"
+    },
+    {
+      "addr": "DB57,X6.2",
+      "name": "manual"
+    },
+    {
+      "addr": "DB57,X6.3",
+      "name": "emergencia"
+    },
+    {
+      "addr": "DB57,X8.0",
+      "name": "emergenciaAtivada"
+    },
+    {
+      "addr": "DB57,X8.2",
+      "name": "condicaoIniciar"
+    },
+    {
+      "addr": "DB102,X0.1",
+      "name": "segurancaOK"
+    },
+    {
+      "addr": "DB102,X6.0",
+      "name": "sensorVacuo"
+    },
+    {
+      "addr": "DB102,X6.1",
+      "name": "alimentadorAvancado"
+    },
+    {
+      "addr": "DB102,X6.2",
+      "name": "alimentadorEntregue"
+    },
+    {
+      "addr": "DB102,X6.3",
+      "name": "alimentadorRecuado"
+    },
+    {
+      "addr": "DB102,X26.0",
+      "name": "roboPosicao"
+    },
+    {
+      "addr": "DB102,X26.1",
+      "name": "roboOcupado"
+    },
+    {
+      "addr": "DB102,X28.0",
+      "name": "resultadoInspecao"
+    },
+    {
+      "addr": "DB102,X30.2",
+      "name": "acionaVacuo"
+    },
+    {
+      "addr": "DB102,X32.0",
+      "name": "triggerRobo"
+    },
+    {
+      "addr": "DB102,W34",
+      "name": "posicaoRobo"
+    },
+    {
+      "addr": "DB102,X36.0",
+      "name": "triggerCamera"
+    }
+  ],
+  "allVariables": [
+    {
+      "addr": "DB57,X0.0",
+      "name": "recebidoOP"
+    },
+    {
+      "addr": "DB57,I2",
+      "name": "numeroOP"
+    },
+    {
+      "addr": "DB57,X4.0",
+      "name": "cancelOP"
+    },
+    {
+      "addr": "DB57,X4.1",
+      "name": "finishOP"
+    },
+    {
+      "addr": "DB57,X4.2",
+      "name": "startOP"
+    },
+    {
+      "addr": "DB57,X6.0",
+      "name": "ocupado"
+    },
+    {
+      "addr": "DB57,X6.1",
+      "name": "aguardando"
+    },
+    {
+      "addr": "DB57,X6.2",
+      "name": "manual"
+    },
+    {
+      "addr": "DB57,X6.3",
+      "name": "emergencia"
+    },
+    {
+      "addr": "DB57,X8.0",
+      "name": "emergenciaAtivada"
+    },
+    {
+      "addr": "DB57,X8.1",
+      "name": "comutadorAutomatico"
+    },
+    {
+      "addr": "DB57,X8.2",
+      "name": "condicaoIniciar"
+    },
+    {
+      "addr": "DB102,X0.1",
+      "name": "segurancaOK"
+    },
+    {
+      "addr": "DB102,X6.0",
+      "name": "sensorVacuo"
+    },
+    {
+      "addr": "DB102,X6.1",
+      "name": "alimentadorAvancado"
+    },
+    {
+      "addr": "DB102,X6.2",
+      "name": "alimentadorEntregue"
+    },
+    {
+      "addr": "DB102,X6.3",
+      "name": "alimentadorRecuado"
+    },
+    {
+      "addr": "DB102,X6.4",
+      "name": "rampaAlimentadora"
+    },
+    {
+      "addr": "DB102,X6.5",
+      "name": "chaveAutomatico"
+    },
+    {
+      "addr": "DB102,X6.6",
+      "name": "botaoVerde"
+    },
+    {
+      "addr": "DB102,X6.7",
+      "name": "botaoVermelho"
+    },
+    {
+      "addr": "DB102,X7.0",
+      "name": "pecaStopper"
+    },
+    {
+      "addr": "DB102,W8",
+      "name": "andarBloco"
+    },
+    {
+      "addr": "DB102,W10",
+      "name": "totalAndares"
+    },
+    {
+      "addr": "DB102,W12",
+      "name": "numeroPedido"
+    },
+    {
+      "addr": "DB102,W14",
+      "name": "corLamina1"
+    },
+    {
+      "addr": "DB102,W16",
+      "name": "corLamina2"
+    },
+    {
+      "addr": "DB102,W18",
+      "name": "corLamina3"
+    },
+    {
+      "addr": "DB102,W20",
+      "name": "padraoLamina1"
+    },
+    {
+      "addr": "DB102,W22",
+      "name": "padraoLamina2"
+    },
+    {
+      "addr": "DB102,W24",
+      "name": "padraoLamina3"
+    },
+    {
+      "addr": "DB102,X26.0",
+      "name": "roboPosicao"
+    },
+    {
+      "addr": "DB102,X26.1",
+      "name": "roboOcupado"
+    },
+    {
+      "addr": "DB102,X28.0",
+      "name": "resultadoInspecao"
+    },
+    {
+      "addr": "DB102,X30.0",
+      "name": "avancaAlimentador"
+    },
+    {
+      "addr": "DB102,X30.1",
+      "name": "recuaAlimentador"
+    },
+    {
+      "addr": "DB102,X30.2",
+      "name": "acionaVacuo"
+    },
+    {
+      "addr": "DB102,X30.3",
+      "name": "esteira1"
+    },
+    {
+      "addr": "DB102,X30.4",
+      "name": "esteira2"
+    },
+    {
+      "addr": "DB102,X30.5",
+      "name": "stopper1"
+    },
+    {
+      "addr": "DB102,X30.6",
+      "name": "stopper2"
+    },
+    {
+      "addr": "DB102,X32.0",
+      "name": "triggerRobo"
+    },
+    {
+      "addr": "DB102,W34",
+      "name": "posicaoRobo"
+    },
+    {
+      "addr": "DB102,X36.0",
+      "name": "triggerCamera"
+    },
+    {
+      "addr": "DB102,W38",
+      "name": "corEsperada"
+    },
+    {
+      "addr": "DB13,S0.10",
+      "name": "tago_statusEstoque"
+    },
+    {
+      "addr": "DB13,S12.10",
+      "name": "tago_statusProcesso"
+    },
+    {
+      "addr": "DB13,S24.10",
+      "name": "tago_statusMontagem"
+    },
+    {
+      "addr": "DB13,S36.10",
+      "name": "tago_statusExpedicao"
+    },
+    {
+      "addr": "DB13,S48.10",
+      "name": "tago_statusGeral"
+    },
+    {
+      "addr": "DB13,I60",
+      "name": "tago_produzindo"
+    },
+    {
+      "addr": "DB13,I62",
+      "name": "tago_emergencia"
+    },
+    {
+      "addr": "DB13,I64",
+      "name": "tago_livre"
+    },
+    {
+      "addr": "DB13,I66",
+      "name": "tago_desligado"
+    },
+    {
+      "addr": "DB13,I68",
+      "name": "tago_totalPedidos"
+    }
+  ],
+  "liveValuesAvailable": false,
+  "note": "Endereços extraídos do Node-RED. NÃO são leituras atuais. Para valores em tempo real, é necessário endpoint somente leitura autorizado no Node-RED ou driver S7 validado."
+}

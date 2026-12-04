@@ -1,0 +1,9 @@
+V4 - DIAGNÓSTICO REAL (SEM ATUAÇÃO)
+1. Pare os dois terminais da V3 com Ctrl+C. Extraia o ZIP em uma nova pasta.
+2. Na pasta lab-react-main execute npm.cmd install apenas se necessário (internet: habilite Ethernet temporariamente; depois desabilite Ethernet antes de consultar a bancada).
+3. Rede da bancada: Ethernet desativado, Wi-Fi ativado.
+4. Terminal 1: npm.cmd run diagnostico
+5. Terminal 2: npm.cmd run dev
+6. Abra http://localhost:8082, clique em Atualizar mapa e valores reais.
+7. Após 30 s, consulte sinais da IHM. Compare com a tela física sem acionar comandos. Não force variáveis.
+A V4 corrige o timeout do frontend, amplia a leitura e identifica erros sem substituir dados ausentes por false. A atuação segue bloqueada. A lógica de segurancaOK e condicaoIniciar não foi validada, e a máquina está executando um programa ativo. Não é um sistema de segurança. Testes locais não certificam a bancada.

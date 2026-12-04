@@ -1,0 +1,11 @@
+SMART 4.0 V3 - MONITORAMENTO REAL
+1. Pare os terminais antigos. Extraia este ZIP e abra lab-react-main.
+2. Ative Ethernet temporariamente para instalar: npm.cmd ci
+3. Execute npm.cmd run build para verificar compilação.
+4. Desative Ethernet; mantenha Wi-Fi da bancada com IP 192.168.150.203.
+5. Terminal 1: npm.cmd run diagnostico
+6. Terminal 2: npm.cmd run dev
+7. Abra http://localhost:8082 e clique Atualizar conexões.
+8. Confira modelo, versão, controle remoto e estado do programa.
+9. Consulte o CLP manualmente; se ECONNRESET, registre o erro, não force leituras repetidas.
+10. Controle físico não implementado. Não altere programa, segurança ou modo remoto para este teste.

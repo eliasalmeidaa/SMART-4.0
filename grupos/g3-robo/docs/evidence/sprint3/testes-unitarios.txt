@@ -1,0 +1,14 @@
+test_auth (test_api.ApiTests.test_auth) ... ok
+test_motion_blocked (test_api.ApiTests.test_motion_blocked) ... ok
+test_panel (test_api.ApiTests.test_panel) ... ok
+test_replay (test_api.ApiTests.test_replay) ... ok
+test_dedup_window (test_core.CoreTests.test_dedup_window) ... ok
+test_persist_idempotent (test_core.CoreTests.test_persist_idempotent) ... ok
+test_reject_mismatch (test_core.CoreTests.test_reject_mismatch) ... ok
+test_score_nok (test_core.CoreTests.test_score_nok) ... ok
+test_score_ok (test_core.CoreTests.test_score_ok) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.073s
+
+OK

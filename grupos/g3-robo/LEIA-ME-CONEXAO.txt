@@ -1,0 +1,29 @@
+SMART 4.0 N2 — ESTAÇÃO DE MONTAGEM / ROBÔ UR
+
+O projeto tem todos os endereços de referência configurados em server.mjs.
+O painel novo faz diagnóstico SOMENTE LEITURA. A interface do Teach Pendant continua uma SIMULAÇÃO.
+NÃO há integração de controle físico nem garantia de compatibilidade com o robô.
+
+1. Conecte o computador à rede autorizada da bancada.
+2. Confirme com o responsável que 192.168.150.200 está livre antes de atribuí-lo ao PC.
+3. No terminal do VS Code, dentro da pasta lab-react-main:
+   npm.cmd install
+   npm.cmd run dev
+4. Em OUTRO terminal na mesma pasta:
+   npm.cmd run diagnostico
+5. Abra http://localhost:8082 e observe a seção Diagnóstico da rede.
+
+Robô: 192.168.150.33 (Dashboard Server TCP 29999, se habilitado no controlador)
+Garra: 192.168.150.34
+CLP Montagem: 192.168.150.30 (TCP 102 é uma verificação genérica, não prova comunicação S7)
+IHM Montagem: 192.168.150.31
+Câmera: 192.168.150.32
+Roteador: 192.168.150.1
+Notebook: 192.168.150.200 (reservado no manual)
+
+O painel não envia comandos de Ligar, Iniciar, Play, Stop, Reference ou movimento.
+A integração real requer modelo/firmware do robô, configuração de acesso, programa original,
+intertravamentos do CLP, análise de riscos e autorização/supervisão do responsável pela bancada.
+Não usar a interface como parada de emergência.
+
+NOVO: painel MONTAGEM extraído do flows (1).json. Os endereços S7 são estáticos; nenhum comando físico é enviado. Consulte ANALISE-NODERED-MONTAGEM.md.
