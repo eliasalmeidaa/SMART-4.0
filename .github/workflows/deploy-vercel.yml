@@ -13,6 +13,8 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      TEM_TOKEN_VERCEL: ${{ secrets.VERCEL_TOKEN != '' }}
     steps:
       - name: Checkout do Código
         uses: actions/checkout@v4
@@ -35,6 +37,8 @@ jobs:
         run: npm run build
 
       - name: Deploy para Vercel
+        # Só roda se as chaves existirem. Sem elas, o deploy é feito pela integração Git da própria Vercel.
+        if: ${{ env.TEM_TOKEN_VERCEL == 'true' }}
         uses: amondnet/vercel-action@v25
         with:
           vercel-token: ${{ secrets.VERCEL_TOKEN }}
