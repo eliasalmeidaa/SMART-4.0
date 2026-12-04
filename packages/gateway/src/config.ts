@@ -72,6 +72,15 @@ export const config = {
     reconnectMs: 2000,
   },
 
+  /**
+   * Porta do G4 (Estação Estoque, versão planta): a gateway do G1 repassa para o gateway do G4.
+   * G4_PROXY_PORT=0 desliga.
+   */
+  g4: {
+    port: Number(env.G4_PROXY_PORT ?? 8094),
+    upstream: env.G4_UPSTREAM ?? "http://localhost:3000",
+  },
+
   /** Limite de comandos por conexão/cliente (runbook seção 3: limitação de taxa). */
   commandRateLimit: { perSecond: Number(env.SMART40_CMD_RATE ?? 5) },
 

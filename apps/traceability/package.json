@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Grupo 4 — Estação Estoque. Adaptador da aba /estoque: monta a tela do G4 (grupos/g4-estoque) na SPA.",
+  "description": "Grupo 4 — Estação Estoque (versão planta). Adaptador da aba /estoque: mostra a página do G4 pela porta do G4 na API Gateway do G1 (:8094).",
   "main": "src/index.tsx",
   "types": "src/index.tsx",
   "exports": { ".": "./src/index.tsx" },
