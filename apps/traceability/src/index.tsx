@@ -9,9 +9,20 @@
  * Nada do G4 é alterado. Endereço configurável: VITE_G4_URL (ex.: https://gateway.exemplo/g4/).
  */
 
+/** Endereço da própria máquina ou da rede local (PC da bancada, colega na mesma rede). */
+export function enderecoLocal(host: string): boolean {
+  return /^(localhost|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|\[::1\])$/.test(host);
+}
+
+/**
+ * - Aberto local (localhost:9000 ou IP da rede): porta 8094 desse mesmo endereço.
+ * - Aberto pelo site publicado (Vercel): a gateway do G1 roda no PC de quem abre → localhost:8094.
+ */
 export function g4Url(): string {
   const custom = import.meta.env.VITE_G4_URL as string | undefined;
-  return custom ?? `${window.location.protocol}//${window.location.hostname}:8094/`;
+  if (custom) return custom;
+  const { protocol, hostname } = window.location;
+  return enderecoLocal(hostname) ? `${protocol}//${hostname}:8094/` : "http://localhost:8094/";
 }
 
 let frame: HTMLIFrameElement | null = null;

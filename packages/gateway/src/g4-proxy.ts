@@ -23,6 +23,11 @@ export interface G4ProxyOptions {
   /** Endereço do servidor do grupo (http://host:porta). */
   upstream: string;
   audit: (msg: string) => void;
+  /**
+   * Origens de outro endereço (ex.: o site da Vercel) que podem chamar esta porta pelo navegador.
+   * localhost/127.0.0.1 sempre podem. Sem isso, o navegador bloqueia (CORS).
+   */
+  allowedOrigins?: string[];
 }
 
 /** Porta genérica de um grupo que tem servidor próprio (G3, G4): repassa HTTP/WS e audita escritas. */
@@ -79,13 +84,36 @@ export function createGroupProxy(opts: GroupProxyOptions): { server: Server; lis
   const up = new URL(opts.upstream);
   const upPort = Number(up.port || 80);
 
+  const origemOk = (o: string | undefined): o is string =>
+    !!o && ((opts.allowedOrigins ?? []).includes(o) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o));
+
   const server = createServer((req, res) => {
+    // Site publicado (Vercel) chamando o servidor do grupo neste PC: libera só as origens conhecidas.
+    const origin = req.headers.origin;
+    const cors: Record<string, string> = origemOk(origin)
+      ? { "Access-Control-Allow-Origin": origin, Vary: "Origin", "Access-Control-Allow-Private-Network": "true" }
+      : {};
+    if (req.method === "OPTIONS" && req.headers["access-control-request-method"]) {
+      if (!origemOk(origin)) return void res.writeHead(403).end();
+      res.writeHead(204, {
+        ...cors,
+        "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "Access-Control-Allow-Headers": String(req.headers["access-control-request-headers"] ?? "content-type"),
+        "Access-Control-Max-Age": "600",
+      });
+      return void res.end();
+    }
     const escrita = descreverEscrita(req);
     const proxied = request(
       { host: up.hostname, port: upPort, method: req.method, path: req.url, headers: { ...req.headers, host: up.host } },
       (pres) => {
         if (escrita) opts.audit(`${opts.label} ${escrita} → HTTP ${pres.statusCode}`);
-        res.writeHead(pres.statusCode ?? 502, pres.headers);
+        const headers = { ...pres.headers };
+        // origem liberada: o CORS do G1 substitui o do grupo (dois Allow-Origin = navegador bloqueia)
+        if (cors["Access-Control-Allow-Origin"]) {
+          for (const k of Object.keys(headers)) if (k.toLowerCase().startsWith("access-control-")) delete headers[k];
+        }
+        res.writeHead(pres.statusCode ?? 502, { ...headers, ...cors });
         pres.pipe(res);
       },
     );
@@ -94,7 +122,7 @@ export function createGroupProxy(opts: GroupProxyOptions): { server: Server; lis
       if (res.headersSent) return void res.destroy();
       const accept = String(req.headers.accept ?? "");
       if ((req.url ?? "").startsWith("/api/") || !accept.includes("text/html")) {
-        res.writeHead(502, { "Content-Type": "application/json; charset=utf-8" });
+        res.writeHead(502, { "Content-Type": "application/json; charset=utf-8", ...cors });
         res.end(JSON.stringify({ erro: `${opts.label}_FORA_DO_AR`, mensagem: `Servidor do ${opts.label} sem resposta em ${opts.upstream}` }));
       } else {
         res.writeHead(502, { "Content-Type": "text/html; charset=utf-8" });

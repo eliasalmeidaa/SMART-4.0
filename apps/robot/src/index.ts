@@ -36,9 +36,43 @@ function compatibilidadeProcess(): void {
   g.process.env.NODE_ENV ??= "production";
 }
 
+/** Caminhos da API do servidor do G3 (os mesmos que o Vite encaminha em dev). */
+const CAMINHOS_G3 = ["/api/status", "/api/montagem", "/api/robo", "/api/garra"];
+
+function enderecoLocal(host: string): boolean {
+  return /^(localhost|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|\[::1\])$/.test(host);
+}
+
+/** Para onde vão as chamadas /api do G3 quando NÃO há o proxy do Vite (site publicado na Vercel). */
+export function g3ApiBase(hostname = window.location.hostname): string | null {
+  const custom = import.meta.env.VITE_G3_API_URL as string | undefined;
+  if (custom) return custom.replace(/\/$/, "");
+  return enderecoLocal(hostname) ? null : "http://localhost:8093";
+}
+
+/**
+ * A tela do G3 chama fetch("/api/status") etc. pelo mesmo endereço em que abre. No site publicado
+ * esse endereço é a Vercel, que não tem o servidor do G3. Sem mexer no código do G3, o Shell
+ * redireciona SÓ esses caminhos para a porta do G3 na gateway do G1, no PC de quem abre.
+ */
+let fetchAjustado = false;
+function redirecionarApiG3(): void {
+  const destino = g3ApiBase();
+  if (!destino || fetchAjustado) return;
+  fetchAjustado = true;
+  const original = window.fetch.bind(window);
+  window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+    if (typeof input === "string" && CAMINHOS_G3.some((c) => input.startsWith(c))) {
+      return original(destino + input, init);
+    }
+    return original(input, init);
+  };
+}
+
 let modulePromise: Promise<G3Module> | null = null;
 function load(): Promise<G3Module> {
   compatibilidadeProcess();
+  redirecionarApiG3();
   modulePromise ??= import(/* @vite-ignore */ g3ModuleUrl()).then((m: Partial<G3Module>) => {
     if (typeof m.bootstrap !== "function" || typeof m.mount !== "function" || typeof m.unmount !== "function") {
       throw new Error("Módulo do G3 não exporta bootstrap/mount/unmount");

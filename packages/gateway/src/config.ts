@@ -37,7 +37,7 @@ export const config = {
   ]),
 
   /** Origens permitidas (CORS + handshake WS). localhost/127.0.0.1 sempre liberados em dev. */
-  allowedOrigins: list(env.SMART40_ALLOWED_ORIGINS, ["http://localhost:9000", "https://smart40-shell.vercel.app"]),
+  allowedOrigins: list(env.SMART40_ALLOWED_ORIGINS, ["http://localhost:9000", "https://smart40-planta.vercel.app", "https://smart40-shell.vercel.app"]),
 
   /**
    * Fonte de dados:

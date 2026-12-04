@@ -85,4 +85,43 @@ describe("porta do G3 na gateway do G1", () => {
       await new Promise<void>((r) => g3.close(() => r()));
     }
   });
+
+  it("libera o site publicado (Vercel) por CORS e bloqueia origens desconhecidas", async () => {
+    const g3: Server = createServer((req, res) => {
+      // como o server.mjs do G3: CORS próprio só para a página local deles
+      res.writeHead(200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "http://localhost:8082" });
+      res.end(JSON.stringify({ ok: true, origem: req.headers.origin ?? null }));
+    });
+    await new Promise<void>((r) => g3.listen(0, r));
+    const proxy = createG4Proxy({
+      port: 0,
+      upstream: `http://127.0.0.1:${(g3.address() as { port: number }).port}`,
+      audit: () => {},
+      allowedOrigins: ["https://smart40-planta.vercel.app"],
+    });
+    const port = await proxy.listen();
+    try {
+    const url = `http://127.0.0.1:${port}/api/status`;
+
+    const pre = await fetch(url, {
+      method: "OPTIONS",
+      headers: { Origin: "https://smart40-planta.vercel.app", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type" },
+    });
+    expect(pre.status).toBe(204);
+    expect(pre.headers.get("access-control-allow-origin")).toBe("https://smart40-planta.vercel.app");
+    expect(pre.headers.get("access-control-allow-private-network")).toBe("true");
+
+    const ok = await fetch(url, { headers: { Origin: "https://smart40-planta.vercel.app" } });
+    expect(ok.headers.get("access-control-allow-origin")).toBe("https://smart40-planta.vercel.app");
+    expect((await ok.json()).origem).toBe("https://smart40-planta.vercel.app"); // Origin chega ao grupo sem alteração
+
+    const estranho = await fetch(url, { headers: { Origin: "https://site-estranho.com" } });
+    expect(estranho.headers.get("access-control-allow-origin")).not.toBe("https://site-estranho.com"); // fica o CORS do próprio grupo
+    const preEstranho = await fetch(url, { method: "OPTIONS", headers: { Origin: "https://site-estranho.com", "Access-Control-Request-Method": "POST" } });
+    expect(preEstranho.status).toBe(403);
+    } finally {
+      await proxy.close();
+      await new Promise<void>((r) => g3.close(() => r()));
+    }
+  });
 });

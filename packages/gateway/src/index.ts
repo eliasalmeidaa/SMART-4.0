@@ -44,7 +44,7 @@ const port = await gw.listen();
 
 const g4 =
   config.g4.port > 0
-    ? createG4Proxy({ ...config.g4, audit: (m) => console.log(`[gateway/audit] ${new Date().toISOString()} ${m}`) })
+    ? createG4Proxy({ ...config.g4, allowedOrigins: config.allowedOrigins, audit: (m) => console.log(`[gateway/audit] ${new Date().toISOString()} ${m}`) })
     : null;
 const g4Port = g4 ? await g4.listen() : 0;
 
@@ -52,6 +52,7 @@ const g3 =
   config.g3.port > 0
     ? createGroupProxy({
         ...config.g3,
+        allowedOrigins: config.allowedOrigins,
         label: "G3",
         titulo: "G3 (Robô UR)",
         comoIniciar:
