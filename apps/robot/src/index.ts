@@ -75,6 +75,12 @@ export async function mount(props: { domElement?: HTMLElement | null }): Promise
   css.rel = "stylesheet";
   css.href = new URL(`${base()}smart40-robo-ur.css`, window.location.origin).href;
   shadow.appendChild(css);
+  // O CSS do G3 define fonte/cor/fundo no `body`, que não alcança o Shadow DOM.
+  // Reaplica os mesmos valores deles na raiz, para o texto não herdar a cor clara do Shell.
+  const corpoG3 = document.createElement("style");
+  corpoG3.textContent =
+    ".smart40-g3-raiz{background:#e9edf3;font:14px Arial,Helvetica,sans-serif;color:#262b32;text-align:left}";
+  shadow.appendChild(corpoG3);
   const alvo = document.createElement("div");
   alvo.className = "smart40-g3-raiz";
   shadow.appendChild(alvo);
