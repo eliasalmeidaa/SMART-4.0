@@ -1,0 +1,145 @@
+{
+  "posicoes": [
+    {
+      "posicao": 1,
+      "cor": 0,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 2,
+      "cor": 2,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 3,
+      "cor": 1,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 4,
+      "cor": 2,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 5,
+      "cor": 0,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 6,
+      "cor": 2,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 7,
+      "cor": 1,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 8,
+      "cor": 1,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 9,
+      "cor": 2,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 10,
+      "cor": 2,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 11,
+      "cor": 1,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 12,
+      "cor": 2,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 13,
+      "cor": 0,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 14,
+      "cor": 0,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 15,
+      "cor": 0,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 16,
+      "cor": 0,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 17,
+      "cor": 0,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 18,
+      "cor": 0,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 19,
+      "cor": 0,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 20,
+      "cor": 0,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 21,
+      "cor": 0,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 22,
+      "cor": 0,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 23,
+      "cor": 0,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 24,
+      "cor": 0,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 25,
+      "cor": 0,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 26,
+      "cor": 0,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 27,
+      "cor": 0,
+      "reservadoPara": null
+    },
+    {
+      "posicao": 28,
+      "cor": 0,
+      "reservadoPara": null
+    }
+  ],
+  "atualizadoEm": "2026-11-26T00:35:51.043Z"
+}

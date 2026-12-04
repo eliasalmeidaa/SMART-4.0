@@ -1,0 +1,59 @@
+ESTAÇÃO ESTOQUE — Smart 4.0 · Grupo 4 · VERSÃO PLANTA
+=====================================================
+
+Esta pasta é o programa completo para rodar no PC da faculdade, ligado ao Wi-Fi "Smart 4.0",
+SEM internet. Ele conversa de verdade com a planta:
+  - lê o CLP do Estoque (192.168.150.10, protocolo S7, só leitura);
+  - lê e cria pedidos no MES (192.168.150.200:5678);
+  - lê e corrige o Gestor de Estoque (192.168.150.200:8080).
+Não existe modo simulado: se a planta não responder, a tela mostra "sem conexão" e não exibe dados.
+
+
+ANTES DE DESLIGAR A INTERNET
+----------------------------
+1. Copie esta pasta inteira para o PC (Área de Trabalho, por exemplo). Descompacte o .zip — não rode de dentro dele.
+2. Se a pasta tiver o "estoque-gateway.exe", não precisa instalar nada.
+   Se NÃO tiver, instale o Node.js LTS (https://nodejs.org) antes de desligar a internet.
+3. Na primeira vez, o Windows pode mostrar "O Windows protegeu o computador" (SmartScreen):
+   clique em "Mais informações" > "Executar assim mesmo".
+   Se o Firewall perguntar, clique em "Permitir" (rede privada).
+
+
+NA AULA
+-------
+1. Conecte no Wi-Fi "Smart 4.0".
+2. (Opcional) Dê dois cliques em "testar-conexoes.bat" para ver se o CLP, o MES e o Gestor respondem.
+3. Dê dois cliques em "iniciar.bat". Uma janela preta abre (é o gateway — NÃO feche) e o navegador
+   abre sozinho em http://localhost:3000. Se não abrir, digite esse endereço no navegador.
+4. Na janela preta aparece, para cada fonte, "conectado" ou "sem conexão" com o motivo.
+   Na tela, o card "Diagnóstico das conexões" mostra a mesma coisa.
+
+
+COMO FAZER UM PEDIDO (a planta se mexe)
+---------------------------------------
+1. Confira se o magazine da tela está igual ao magazine físico.
+   - Com o Gestor de Estoque no ar, a tela usa o Gestor (selo verde).
+   - Sem o Gestor, clique em "Conferir magazine", marque cada posição (vazia > preto > vermelho)
+     igual ao físico e salve (selo amarelo "Conferência manual").
+2. Em "Novo pedido", escolha 1 a 3 andares, a cor de cada bloco e as lâminas. Clique em "Ver prévia".
+3. A prévia mostra de qual posição cada bloco vai sair. Olhe no magazine físico, marque
+   "Conferi no magazine físico" e clique em "Enviar pedido para a planta".
+4. O pedido vai para o MES. O Node-RED da planta leva ao CLP e a estação retira os blocos e manda
+   para a estação Processo. Acompanhe no card "Acompanhamento".
+
+ATENÇÃO: o Node-RED executa o pedido pendente MAIS ANTIGO do MES primeiro. Se houver pedidos
+esquecidos na fila (card "Fila do MES"), eles rodam antes do seu. Peça ao professor para limpar a fila.
+
+
+SE ALGO NÃO CONECTAR
+--------------------
+- Endereços diferentes? Abra "config.json" no Bloco de Notas, corrija e abra o iniciar.bat de novo.
+- "a porta já está em uso": já existe um gateway aberto. Feche a outra janela preta.
+- CLP "sem conexão": confira o Wi-Fi e se o CLP está ligado. O CLP precisa ter o acesso PUT/GET liberado
+  (o Node-RED da planta já usa isso, então normalmente está).
+- Gestor "sem conexão": o serviço do Gestor de Estoque (ou o SQL Server dele) pode estar parado no
+  servidor da planta. Use a conferência manual.
+- Tire um print da janela preta e da tela: as mensagens dizem exatamente o que falhou.
+
+Para encerrar: feche a janela preta (ou Ctrl+C nela).
+A conferência manual fica salva na pasta "dados".

@@ -1,0 +1,30 @@
+{
+  "porta": 3000,
+  "clp": {
+    "ip": "192.168.150.10",
+    "porta": 102,
+    "rack": 0,
+    "slot": 1,
+    "intervaloMs": 500,
+    "timeoutMs": 3000
+  },
+  "mes": {
+    "url": "http://192.168.150.200:5678",
+    "intervaloMs": 2000,
+    "timeoutMs": 5000
+  },
+  "gestor": {
+    "url": "http://192.168.150.200:8080",
+    "usuario": "Auttom",
+    "senha": "",
+    "intervaloMs": 3000,
+    "timeoutMs": 5000
+  },
+  "pedidos": {
+    "habilitado": true,
+    "productionLineId": 1,
+    "prioridade": 0,
+    "prazoHoras": 1
+  },
+  "pastaDados": "./dados"
+}
