@@ -5413,7 +5413,7 @@ const Su = { class: "ur-shell" }, Cu = { style: { padding: "10px", background: "
           ]),
           m[18] || (m[18] = y("div", { class: "ur-file" }, [
             ge("SMART 4.0 · Estação de montagem"),
-            y("small", null, "Controlador real · 192.168.150.33")
+            y("small", null, "Controlador real · rede da bancada")
           ], -1))
         ]),
         x.value === "executar" || x.value === "programa" ? (ne(), oe("div", Au, [
@@ -5460,7 +5460,7 @@ const Su = { class: "ur-shell" }, Cu = { style: { padding: "10px", background: "
             ])
           ])
         ])) : x.value === "instalacao" ? (ne(), oe("div", Bu, [...m[24] || (m[24] = [
-          Ps('<div class="ur-side"><div class="ur-sideitem on">SCHUNK EGH</div></div><div class="ur-installmain"><div class="ur-heading">Garra física</div><div class="ur-placeholder"><p>IP: 192.168.150.34</p><p>Posição, curso e estado da garra: não medidos pela aplicação.</p><p>Utilize o URCap original no pendant físico sob supervisão.</p><button disabled>Abrir</button> <button disabled>Fechar</button></div></div>', 2)
+          Ps('<div class="ur-side"><div class="ur-sideitem on">SCHUNK EGH</div></div><div class="ur-installmain"><div class="ur-heading">Garra física</div><div class="ur-placeholder"><p>IP: configurado na rede da bancada</p><p>Posição, curso e estado da garra: não medidos pela aplicação.</p><p>Utilize o URCap original no pendant físico sob supervisão.</p><button disabled>Abrir</button> <button disabled>Fechar</button></div></div>', 2)
         ])])) : (ne(), oe("div", Ku, [...m[25] || (m[25] = [
           y("h2", null, "Movimentação física", -1),
           y("p", null, "Posição e velocidade reais não disponíveis nesta interface.", -1),
@@ -5508,7 +5508,7 @@ const Su = { class: "ur-shell" }, Cu = { style: { padding: "10px", background: "
         m[38] || (m[38] = y("h3", null, "Integração MONTAGEM · Mapa real do Node-RED", -1)),
         m[39] || (m[39] = y("p", null, [
           y("b", null, "Origem:"),
-          ge(" flows (1).json — CLP S7 192.168.150.30:102, rack 0, slot 1.")
+          ge(" flows (1).json — CLP S7 da estação (rede da bancada), rack 0, slot 1.")
         ], -1)),
         m[40] || (m[40] = y("p", null, [
           ge("Os endereços abaixo foram extraídos do fluxo real. Os valores são consultados diretamente no CLP quando a conexão S7 estiver disponível. "),
